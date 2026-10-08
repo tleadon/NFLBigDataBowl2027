@@ -89,3 +89,32 @@ The physical reason: within a position, differences in short-area quickness are 
 **Interpretation (row 3 of the table above):** gauntlet speed reflects drill effort or style, not a game trait.
 
 **Estimation deviation (logged, does not change any hypothesis).** With player-level predictors added, the separation mixed model's player variance collapsed to zero (separation is ~1.5% player-attributable after context). That made its standard errors meaningless and its predictions numerically unstable. With zero player variance a mixed model reduces to OLS, so coefficient intervals use OLS with player-clustered SEs, and the leave-one-class-out predictions use OLS fixed effects (as for any unseen player).
+
+### Amendment 2 — Oct 8, 2026: pass-rusher burst
+
+**Status: FINAL. Committed before running any D0–D2 test.** Alignment adjustment uses listed position (decided Oct 8, pending football input in FRIEND_QUESTIONS.md #12); per-snap alignment is a robustness check.
+
+**Groundwork so far** (Combine tracking and game tracking examined separately; no Combine-to-game relationship looked at):
+
+- *Combine side.* Fitting the sprint model v(t) = vmax·(1 − e^(−(t − t0)/τ)) to each 40 rep, with vmax fixed to the rep's measured top speed and the start time t0 fitted, solves the ambiguous-start problem.
+  - The fitted 10-yd split agrees with the official 10-yd split at r = 0.73 for DL (0.51 OL, ~0.0–0.25 for skill positions).
+  - Rep-to-rep reliability of τ is 0.55 for DL (≈ 0.71 averaged over two reps), vs 0.11–0.29 for skill positions. For skill players, acceleration differences are smaller than 10 Hz tracking resolves.
+- *Game side.* For 69 rushers with ≥ 100 regular-season pass-rush snaps, in-game get-off (`player_get_off`, player median) has split-half reliability 0.96. Tracking-based yards covered in the first second after the snap has 0.95. Get-off differs by listed position (median OLB 0.91 s, DE 0.94, DT 1.03, NT 1.10), so alignment must be adjusted for.
+
+**Primary hypotheses (DE, DT, NT, OLB):**
+
+- **D0 — Stopwatch anchor.** The official 10-yd split correlates with position-adjusted in-game get-off. This tests the "10-yard split predicts pass rush" folklore at the level of the movement itself.
+- **D1 — Tracking adds.** Tracked 40 burst (τ) predicts position-adjusted in-game get-off beyond the official 10-yd split and weight (partial r, CI excluding 0).
+- **D2 — Outcome.** Tracked 40 burst predicts pass-rush pressure rate (shrunk, per rush snap) beyond draft slot, weight and the official 10-yd split.
+
+**Frozen definitions:**
+
+- *τ (Combine burst):* fit on 40-rep frames up to 90% of the rep's top speed, vmax fixed to that top speed. Player value = mean over reps.
+- *In-game get-off:* player median of `player_get_off` over all regular-season snaps where it is recorded (run and pass plays), ≥ 100 snaps. Position-adjusted = player median minus the median of all qualifying players at his listed position (DE, DT, NT, OLB).
+- *Robustness (not primary):* per-snap alignment adjustment, i.e. subtract the league median for that snap's `lined_up_position` (EDGE vs INTERIOR_LINE) before taking the player median.
+- *Pressure rate:* on regular-season pass plays (`pass_result` not null) with `player_get_off` recorded, pressure = `time_to_pressure` not null OR `time_to_qb_hurry` not null OR `sack` > 0 (≈ 10.5% of snaps). Player rate shrunk with beta-binomial empirical Bayes (prior fit by maximum likelihood on all qualifying rushers).
+- *Combine baseline:* official `ten_yd_split`; weight = `combine_weight`; draft slot = log(overall pick), undrafted = 260 with an indicator.
+
+**Statistics:** partial correlations (position-adjusted outcomes; predictors as listed) with 95% bootstrap CIs, resampling players, 5,000 draws. D2 additionally by OLS of shrunk pressure rate on the predictors with HC3 standard errors. Expected n ≈ 50–60 rushers with both a tracked 40 and ≥ 100 snaps; only |r| ≳ 0.35–0.4 reliably detectable.
+
+**Interpretation decided in advance:** D0 pass + D1 fail → the stopwatch already captures what tracking sees. D1 pass → tracking adds burst information beyond the stopwatch. D2 pass → that burst matters for rushing the passer. D0 fail → in-game get-off isn't driven by straight-line burst (e.g. it's anticipation or technique), itself a notable finding.
