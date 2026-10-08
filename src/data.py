@@ -7,7 +7,11 @@ Cleaning rules (found in the data audit, notebooks/01_data_audit.ipynb):
   regular-season performance, so `player_play()` defaults to REG only.
 - Some drill names are inconsistent spellings of the same drill
   (e.g. PASS_PRO-MIRROR_DRILL vs PASS_PRO_MIRROR_DRILL) -> normalized here.
-- combine_tracking contains BALL rows (nfl_id null) -> dropped by default.
+- combine_tracking contains BALL rows -> dropped by default. Despite the data
+  page, their nfl_id is not null: it's the drilling player's id.
+- Combine `dis` is roughly the squared step distance, not the step; don't use it.
+- 2025 Combine tracking is a different export (2023-24 positions/speeds are
+  quantized, 2025 aren't), so compare drill metrics within (drill, year).
 - `a` is an unsigned magnitude (never negative) in both combine and game
   tracking; it cannot distinguish braking from accelerating. Derive signed
   acceleration from smoothed speed instead.
