@@ -122,6 +122,75 @@ def primary_cut(speed: np.ndarray, a_tan: np.ndarray, heading: np.ndarray,
     }
 
 
+def _cross_time(values: np.ndarray, target: float, start: int = 0) -> float:
+    """Sub-frame time (s) when a non-decreasing series first reaches `target`,
+    by linear interpolation between frames. NaN if never reached."""
+    idx = np.where(values[start:] >= target)[0]
+    if len(idx) == 0:
+        return np.nan
+    i = start + idx[0]
+    if i == 0:
+        return 0.0
+    v0, v1 = values[i - 1], values[i]
+    frac = (target - v0) / (v1 - v0) if v1 > v0 else 0.0
+    return (i - 1 + frac) * DT
+
+
+def timing_measures(speed: np.ndarray, heading: np.ndarray, onset_speed: float = 0.5,
+                    half_window_s: float = 0.5, min_speed: float = 3.0) -> dict:
+    """Distance-based timing measures for one rep. These integrate over many
+    frames, so they should be less noisy than single-frame peaks.
+
+    - t_5yd / t_10yd: seconds from movement onset to 5 / 10 yards of path.
+    - cut_split_5 / cut_split_10: seconds to cover the 5 / 10 yards of path
+      centred on the sharpest turn (like a stopwatch split through the break).
+    - turn_time: seconds to complete the middle 80% (10%→90%) of the heading
+      change across the sharpest turn's ±1 s neighbourhood.
+    """
+    out = {k: np.nan for k in ("t_5yd", "t_10yd", "cut_split_5", "cut_split_10", "turn_time", "cut_turn_deg")}
+    path = np.concatenate([[0.0], np.cumsum((speed[1:] + speed[:-1]) / 2 * DT)])
+    moving = np.where(speed > onset_speed)[0]
+    if len(moving) == 0:
+        return out
+    on = moving[0]
+    t_on = _cross_time(speed, onset_speed) if on > 0 else 0.0
+    for d in (5, 10):
+        t = _cross_time(path, path[on] + d, on)
+        out[f"t_{d}yd"] = t - t_on if np.isfinite(t) else np.nan
+
+    n, h = len(speed), int(round(half_window_s / DT))
+    started = np.where(speed >= min_speed)[0]
+    if len(started) == 0 or n < 2 * h + 3:
+        return out
+    lo = max(started[0], h)
+    if lo >= n - h:
+        return out
+    idx = np.arange(lo, n - h)
+    turn = np.abs(heading[idx + h] - heading[idx - h])
+    ok = (speed[idx - h] >= MIN_MOVING) & (speed[idx + h] >= MIN_MOVING)
+    turn = np.where(ok, turn, -1)
+    k = int(np.argmax(turn))
+    if turn[k] < 30:
+        return out
+    i_cut = idx[k]
+    out["cut_turn_deg"] = float(turn[k])
+    for d in (5, 10):
+        a = path[i_cut] - d / 2
+        b = path[i_cut] + d / 2
+        if a >= 0 and b <= path[-1]:
+            out[f"cut_split_{d}"] = _cross_time(path, b) - _cross_time(path, a)
+    w = int(1.0 / DT)
+    a, b = max(0, i_cut - w), min(n - 1, i_cut + w)
+    seg = heading[a:b + 1] - heading[a]
+    sign = np.sign(seg[-1]) or 1.0
+    seg = seg * sign                       # make the turn increase
+    total = seg[-1]
+    if total > 15:
+        prog = np.maximum.accumulate(seg)  # monotone progress through the turn
+        out["turn_time"] = _cross_time(prog, 0.9 * total) - _cross_time(prog, 0.1 * total)
+    return out
+
+
 def attempt_tracks(df: pd.DataFrame, id_col: str = "event_id") -> pd.DataFrame:
     """Add smoothed kinematics to a frame-level dataframe sorted by id and time."""
     out = []
