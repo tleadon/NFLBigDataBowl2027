@@ -1,0 +1,22 @@
+# Competition data is CC BY-NC and the rules forbid redistribution — never commit it
+data/
+*.csv
+*.parquet
+*.zip
+
+# Secrets
+kaggle.json
+access_token
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Generated outputs (regenerate from notebooks)
+outputs/cache/
+
+# Local Claude Code settings
+.claude/settings.local.json

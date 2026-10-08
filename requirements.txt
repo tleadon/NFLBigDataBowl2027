@@ -1,0 +1,14 @@
+kaggle
+pip-system-certs
+duckdb
+polars
+pyarrow
+pandas
+numpy
+scipy
+statsmodels
+matplotlib
+seaborn
+jupyter
+ipykernel
+nbformat

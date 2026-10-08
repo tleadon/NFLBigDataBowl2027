@@ -1,0 +1,78 @@
+# NFL Big Data Bowl 2027 — Plan
+
+**Deadline: Jan 6, 2027, 23:59 UTC** (target submit: Jan 3). Open track.
+Competition: <https://www.kaggle.com/competitions/nfl-big-data-bowl-2027>
+
+## What we're being judged on
+
+This is a judged writeup, not a leaderboard. NFL team analysts score one submission per team.
+
+| Component | Weight | What it rewards |
+|---|---|---|
+| Football | 30% | Usable week-to-week by teams; handles football context; novel |
+| Data Science | 30% | Correct; claims backed by data; appropriate models |
+| Writeup | 20% | Clear, easy to follow, motivation well defined |
+| Data Viz | 20% | Accessible, accurate, innovative |
+
+Pass/fail gates: explicitly link **Combine tracking** to **regular-season** performance; Kaggle Writeup + public notebook.
+Limits: ≤ 2,000 words, < 10 figures/tables.
+
+## Strategy
+
+**Measure the same movement in both places.** Compute a movement measure in Combine drills and the same measure in game tracking. Show (1) it's reliable, (2) the Combine version predicts the game version, (3) it predicts on-field outcomes **beyond** the 40 time, 3-cone and draft slot.
+
+**The hook (from the audit):** over half of prospects have no 3-cone or short-shuttle time, but every one has tracked position drills. Pitch: *recover the agility signal from the drills everyone runs.*
+
+### Candidate directions (prototype all, pick one by Nov 4)
+
+| | Combine side | Game side | Analyzable players* |
+|---|---|---|---|
+| **A** DL/EDGE burst | acceleration-curve shape in first 0.5 s (40, DL drills) | `player_get_off`, pressure rate | 66 |
+| **B1** WR break efficiency | speed retained through cuts (route drills, gauntlet) | same at in-game route breaks → `separation_at_pass_forward` | 62 |
+| **B2** DB transition | backpedal-and-transition drills | in-game transition when breaking on the ball | 67 |
+| **C** OL mirroring | `PASS_PRO_MIRROR_DRILL` lateral quickness | `pressure_allowed`, `peak_pressure_probability_allowed` | 66 |
+
+\* tracked drill + ≥ 100 regular-season plays with the outcome metric. Current lean: **B1** (separation is recorded on almost every WR route), with **A** as fallback.
+
+### Method
+1. Combine: movement measures per attempt; reliability across attempts where they exist.
+2. Game: same measure per play → per player-season, with empirical-Bayes shrinkage.
+3. Link: outcome ~ combine metric + traditional tests + draft slot + context, random effect per player. Report incremental value with bootstrap CIs.
+4. Validate: define on 2023–24 draft classes, confirm on 2025.
+5. Pre-register hypotheses (in `notebooks/` before modeling) to avoid testing until something is significant.
+6. Deliverables: one-page scouting card; "hidden gems vs. draft slot" table; one tracking animation.
+
+### Traps
+- **Selection bias:** high picks get snaps regardless. Use per-play efficiency, control for draft slot.
+- **Small n:** ~60–70 players per group → shrinkage, uncertainty intervals, few hypotheses.
+- **Game tracking covers only the 510 cohort players**, not all 22. Opponent-relative info must come from `player_play` columns.
+- **2025 class has one season** of data.
+
+## Timeline
+
+| Weeks | Dates | Goal | Status |
+|---|---|---|---|
+| 1–2 | Oct 8–21 | Setup, data audit, read past winners + Discussion | Setup + audit done Oct 8 |
+| 3–4 | Oct 22–Nov 4 | Prototype A, B1, C. **Decide by Nov 4** | |
+| 5–8 | Nov 5–Dec 2 | Build metric, validation, robustness; draft figures | |
+| 9–10 | Dec 3–16 | Writeup v1, animation, scouting card; outside feedback | |
+| 11–12 | Dec 17–30 | Cut to 2,000 words, accessible charts, public notebook reruns on Kaggle | |
+| 13 | Dec 31–Jan 6 | Submit by ~Jan 3 | |
+
+## Setup
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt
+.venv/Scripts/kaggle competitions download -c nfl-big-data-bowl-2027 -p data/raw
+```
+Unzip into `data/raw/`, then `python src/convert_to_parquet.py`. Load everything through `src/data.py`.
+
+**Never commit `data/`.** The data is CC BY-NC and the rules forbid redistribution; `.gitignore` enforces this.
+
+## Data notes (from `notebooks/01_data_audit.ipynb`)
+- Raw CSVs use `NA` for missing → handled at conversion.
+- `player_play` includes preseason and playoffs → `data.player_play` is regular-season only.
+- Drill names were renamed between years (e.g. `PASS_PRO-MIRROR_DRILL`) → normalized in `data.py`.
+- Most position drills have one attempt per player; repeat attempts exist for the 40, gauntlets, pass-rush drills, backpedal-45.
+- The data page's row counts for game tracking are stale (actual: 3.7M / 7.8M / 11.2M rows).
