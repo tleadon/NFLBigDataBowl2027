@@ -156,3 +156,15 @@ The physical reason: within a position, differences in short-area quickness are 
 **Statistics.** Partial Pearson correlations with 95% bootstrap CIs (players resampled, 5,000 draws); Spearman as robustness. Expected n ≈ 45–60 WRs, so only |r| ≳ 0.3–0.4 is reliably detectable. **Robustness:** restrict to the single most common rater (Ian Cummings) to rule out rater style.
 
 **Tagging quality check (before testing).** A second, independent tagging pass on 10 random players. Report percentage agreement on trait presence and polarity. If agreement on `top_speed` / `cod_agility` / `route_sharpness` polarity is below 70%, revise the codebook and re-tag *before* any hypothesis test.
+
+#### Tagging quality check — Oct 8, 2026 (before any hypothesis test)
+
+An independent second coder re-tagged 10 random pilot reports from the URLs and codebook alone, without seeing the first coder's tags. The second coder tagged one row per trait per report (0 for mixed), the first coder per sentence. Per-player trait scores (mean polarity) are comparable either way.
+
+| Trait | Sign agreement (gate: ≥ 70%) | Score r | Opposite-sign cases |
+|---|---|---|---|
+| top_speed | 80% (n = 10) | 0.81 | 0 |
+| cod_agility | 88% (n = 8) | 0.98 | 0 |
+| route_sharpness | 78% (n = 9) | 0.86 | 0 |
+
+**Gate passed.** All disagreements are positive vs mixed, never opposite verdicts. `play_strength` agrees poorly (44% sign agreement); it isn't used in any primary hypothesis.
