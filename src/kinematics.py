@@ -191,6 +191,39 @@ def timing_measures(speed: np.ndarray, heading: np.ndarray, onset_speed: float =
     return out
 
 
+def fit_sprint(speed: np.ndarray) -> dict | None:
+    """Fit the mono-exponential sprint model v(t) = vmax·(1 − exp(−(t − t0)/τ))
+    to the acceleration phase of a straight sprint (frames up to peak speed).
+
+    t0 (the true start) is a free parameter, which removes the ambiguity of
+    recordings that begin with the player already moving. Returns vmax (yd/s),
+    tau (s), a0 = vmax/τ (initial acceleration, yd/s²), the model's 10-yard
+    split, and fit RMSE; None if the fit fails.
+    """
+    from scipy.optimize import curve_fit
+
+    i_peak = int(np.argmax(speed))
+    if i_peak < 8:
+        return None
+    t = np.arange(i_peak + 1) * DT
+    v = speed[: i_peak + 1]
+
+    def model(t, vmax, tau, t0):
+        return np.where(t > t0, vmax * (1 - np.exp(-(t - t0) / tau)), 0.0)
+
+    try:
+        (vmax, tau, t0), _ = curve_fit(model, t, v, p0=(v.max(), 1.0, -0.2),
+                                       bounds=([4, 0.2, -2.0], [14, 3.0, 1.0]), maxfev=5000)
+    except (RuntimeError, ValueError):
+        return None
+    rmse = float(np.sqrt(np.mean((model(t, vmax, tau, t0) - v) ** 2)))
+    # distance from model start: d(t) = vmax·(t − τ·(1 − e^(−t/τ))); solve d = 10
+    tt = np.linspace(0, 5, 5001)
+    d = vmax * (tt - tau * (1 - np.exp(-tt / tau)))
+    t10 = float(np.interp(10, d, tt))
+    return {"vmax": vmax, "tau": tau, "a0": vmax / tau, "t0": t0, "split10_model": t10, "fit_rmse": rmse}
+
+
 def attempt_tracks(df: pd.DataFrame, id_col: str = "event_id") -> pd.DataFrame:
     """Add smoothed kinematics to a frame-level dataframe sorted by id and time."""
     out = []
