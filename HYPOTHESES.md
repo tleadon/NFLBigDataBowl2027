@@ -77,3 +77,15 @@ The physical reason: within a position, differences in short-area quickness are 
 | fail | — | — | Game-side measure is suspect; investigate before interpreting anything |
 
 **Statistics:** n ≈ 60–70 WRs. Correlations with 95% bootstrap CIs (resampling players, 5,000 draws). With this n, only |r| ≳ 0.35 is reliably detectable; we report intervals, not just pass/fail.
+
+#### Results — Oct 8, 2026 (`notebooks/03_speed_translation.ipynb`)
+
+| | Result | Verdict |
+|---|---|---|
+| S0 | r(40 top speed, in-game top speed) = 0.57, 95% CI [0.42, 0.70], n = 62 | **Pass** |
+| S1 | partial r(gauntlet, in-game top speed \| 40) = 0.15, CI [−0.13, 0.42] | Fail |
+| S2 | Leave-one-class-out RMSE change +0.0001 yd; gauntlet coefficient +0.02 yd/SD, CI [−0.03, 0.07] | Fail |
+
+**Interpretation (row 3 of the table above):** gauntlet speed reflects drill effort or style, not a game trait.
+
+**Estimation deviation (logged, does not change any hypothesis).** With player-level predictors added, the separation mixed model's player variance collapsed to zero (separation is ~1.5% player-attributable after context). That made its standard errors meaningless and its predictions numerically unstable. With zero player variance a mixed model reduces to OLS, so coefficient intervals use OLS with player-clustered SEs, and the leave-one-class-out predictions use OLS fixed effects (as for any unseen player).
