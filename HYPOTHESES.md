@@ -130,3 +130,29 @@ The physical reason: within a position, differences in short-area quickness are 
 **Robustness:** with per-snap alignment adjustment, D0 = 0.36, CI [0.11, 0.59]; D1 = 0.03. **Exploratory:** in-game get-off ↔ pressure rate r = −0.36, CI [−0.55, −0.16].
 
 **Interpretation:** the stopwatch 10-yd split has a modest link to in-game get-off once alignment is handled properly; tracked burst adds nothing beyond it, and Combine burst doesn't predict pressure. In-game get-off itself does predict pressure.
+
+### Amendment 3 — Oct 8, 2026: scouts vs sensors (WR)
+
+**Status: FINAL. Committed before any scouting tag was joined to tracking, Combine results, draft position or game data.**
+
+**Why.** Notebooks 02–03 showed what 10 Hz tracking can measure for receivers: top speed (reliably), but not burst or change of direction. Scouts write about all three. This tests what each source sees, and what each misses.
+
+**Data.** Pre-draft scouting reports from Pro Football Network (robots.txt allows `Claude-User`), one rater per player (author recorded). Movement statements are tagged with a fixed codebook: `top_speed`, `burst`, `cod_agility`, `route_sharpness`, `body_control`, `play_strength`, `yac_elusiveness`, each with polarity +1 / 0 / −1. A 20-WR pilot (2023 class) was tagged blind to all player data. Only trait tags and ≤ 10-word evidence phrases are stored; full report text is not kept in the repo. Known caveat: some reports quote Combine numbers, so scout "speed" partly echoes the stopwatch; K2 and K3 control for the 40.
+
+**Frozen scores:**
+
+- *Trait score:* for each player and trait, the mean polarity of that trait's tags (range −1 to +1); missing if no tag.
+- *Scout agility score:* mean of the available `cod_agility` and `route_sharpness` trait scores (at least one required).
+- *Separation (player level):* fit an OLS context model `separation_at_pass_forward ~ C(route_ran) + pass_length + C(team_coverage_man_zone)` on all regular-season WR routes. The player's value is his mean residual, requiring ≥ 50 routes.
+- *Tracked 40 top speed* and *in-game top speed:* as defined in Amendment 1.
+
+**Primary hypotheses (WR, all three draft classes):**
+
+- **K1 — Anchor.** The scout `top_speed` score correlates positively with tracked 40 top speed.
+- **K2 — Scouts beyond the stopwatch.** The scout `top_speed` score predicts in-game top speed beyond tracked 40 top speed (partial r).
+- **K3 — The sensors' blind spot.** The scout agility score predicts player-level separation, controlling for weight and tracked 40 top speed (partial r). Every tracking measure of agility failed this in notebooks 02–03.
+  - **K3b (secondary):** the same, also controlling for log draft pick (UDFA = 260 + indicator), i.e. beyond what teams already priced in.
+
+**Statistics.** Partial Pearson correlations with 95% bootstrap CIs (players resampled, 5,000 draws); Spearman as robustness. Expected n ≈ 45–60 WRs, so only |r| ≳ 0.3–0.4 is reliably detectable. **Robustness:** restrict to the single most common rater (Ian Cummings) to rule out rater style.
+
+**Tagging quality check (before testing).** A second, independent tagging pass on 10 random players. Report percentage agreement on trait presence and polarity. If agreement on `top_speed` / `cod_agility` / `route_sharpness` polarity is below 70%, revise the codebook and re-tag *before* any hypothesis test.
