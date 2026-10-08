@@ -118,3 +118,15 @@ The physical reason: within a position, differences in short-area quickness are 
 **Statistics:** partial correlations (position-adjusted outcomes; predictors as listed) with 95% bootstrap CIs, resampling players, 5,000 draws. D2 additionally by OLS of shrunk pressure rate on the predictors with HC3 standard errors. Expected n ≈ 50–60 rushers with both a tracked 40 and ≥ 100 snaps; only |r| ≳ 0.35–0.4 reliably detectable.
 
 **Interpretation decided in advance:** D0 pass + D1 fail → the stopwatch already captures what tracking sees. D1 pass → tracking adds burst information beyond the stopwatch. D2 pass → that burst matters for rushing the passer. D0 fail → in-game get-off isn't driven by straight-line burst (e.g. it's anticipation or technique), itself a notable finding.
+
+#### Results — Oct 8, 2026 (`notebooks/04_pass_rush_burst.ipynb`)
+
+| | Result (n = 53) | Verdict |
+|---|---|---|
+| D0 | Official 10-yd split ↔ get-off adjusted by listed position: r = 0.23, 95% CI [−0.01, 0.45] | Fail (narrowly) |
+| D1 | τ beyond 10-yd split and weight: partial r = 0.04, CI [−0.29, 0.31] | Fail |
+| D2 | τ ↔ pressure rate beyond pick, weight, 10-yd split: partial r = −0.12, CI [−0.36, 0.15] | Fail |
+
+**Robustness:** with per-snap alignment adjustment, D0 = 0.36, CI [0.11, 0.59]; D1 = 0.03. **Exploratory:** in-game get-off ↔ pressure rate r = −0.36, CI [−0.55, −0.16].
+
+**Interpretation:** the stopwatch 10-yd split has a modest link to in-game get-off once alignment is handled properly; tracked burst adds nothing beyond it, and Combine burst doesn't predict pressure. In-game get-off itself does predict pressure.

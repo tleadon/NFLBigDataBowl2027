@@ -224,6 +224,36 @@ def fit_sprint(speed: np.ndarray) -> dict | None:
     return {"vmax": vmax, "tau": tau, "a0": vmax / tau, "t0": t0, "split10_model": t10, "fit_rmse": rmse}
 
 
+def fit_burst(speed: np.ndarray, frac: float = 0.9) -> dict | None:
+    """Burst from a straight sprint (Amendment 2 definition): fit
+    v(t) = vmax·(1 − e^(−(t − t0)/τ)) with vmax FIXED to the rep's measured
+    top speed, using frames up to `frac` of that top speed. Fixing vmax
+    removes the vmax/τ trade-off that makes the free fit unstable.
+    Returns tau (s; smaller = more explosive), the model's 10-yard split,
+    vmax and t0; None if the fit fails.
+    """
+    from scipy.optimize import curve_fit
+
+    vmax = float(np.max(speed))
+    i_peak = int(np.argmax(speed))
+    v = speed[: i_peak + 1]
+    k = int(np.argmax(v >= frac * vmax))
+    if k < 5:
+        return None
+    t = np.arange(k + 1) * DT
+
+    def model(t, tau, t0):
+        return np.where(t > t0, vmax * (1 - np.exp(-(t - t0) / tau)), 0.0)
+
+    try:
+        (tau, t0), _ = curve_fit(model, t, v[: k + 1], p0=(1.0, -0.2), bounds=([0.2, -2.0], [3.0, 1.0]))
+    except (RuntimeError, ValueError):
+        return None
+    tt = np.linspace(0, 5, 5001)
+    d = vmax * (tt - tau * (1 - np.exp(-tt / tau)))
+    return {"tau": tau, "split10_model": float(np.interp(10, d, tt)), "vmax": vmax, "t0": t0}
+
+
 def attempt_tracks(df: pd.DataFrame, id_col: str = "event_id") -> pd.DataFrame:
     """Add smoothed kinematics to a frame-level dataframe sorted by id and time."""
     out = []
