@@ -23,6 +23,8 @@ Limits: ≤ 2,000 words, < 10 figures/tables.
 
 **The hook (from the audit):** over half of prospects have no 3-cone or short-shuttle time, but every one has tracked position drills. Pitch: *recover the agility signal from the drills everyone runs.*
 
+**Refined after research (see [RESEARCH.md](RESEARCH.md)):** *drill-derived agility*. Build change-of-direction/deceleration metrics from position drills, validate them against real 3-cone/shuttle times for players who ran them, show they translate to the same trait in games, and show they predict per-play outcomes beyond draft slot. Lead with WR (separation data); the directions below remain the candidate position groups.
+
 ### Candidate directions (prototype all, pick one by Nov 4)
 
 | | Combine side | Game side | Analyzable players* |
@@ -56,7 +58,7 @@ Limits: ≤ 2,000 words, < 10 figures/tables.
 | 3–4 | Oct 22–Nov 4 | Prototype A, B1, C. **Decide by Nov 4** | |
 | 5–8 | Nov 5–Dec 2 | Build metric, validation, robustness; draft figures | |
 | 9–10 | Dec 3–16 | Writeup v1, animation, scouting card; outside feedback | |
-| 11–12 | Dec 17–30 | Cut to 2,000 words, accessible charts, public notebook reruns on Kaggle | |
+| 11–12 | Dec 17–30 | **Freeze technical work ~Dec 20.** Cut to 2,000 words, accessible charts, public notebook reruns on Kaggle | |
 | 13 | Dec 31–Jan 6 | Submit by ~Jan 3 | |
 
 ## Setup
@@ -75,4 +77,5 @@ Unzip into `data/raw/`, then `python src/convert_to_parquet.py`. Load everything
 - `player_play` includes preseason and playoffs → `data.player_play` is regular-season only.
 - Drill names were renamed between years (e.g. `PASS_PRO-MIRROR_DRILL`) → normalized in `data.py`.
 - Most position drills have one attempt per player; repeat attempts exist for the 40, gauntlets, pass-rush drills, backpedal-45.
+- **`a` (acceleration) is unsigned** in both combine and game tracking → compute signed acceleration/braking from smoothed speed.
 - The data page's row counts for game tracking are stale (actual: 3.7M / 7.8M / 11.2M rows).

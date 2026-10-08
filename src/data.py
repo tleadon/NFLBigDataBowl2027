@@ -8,6 +8,9 @@ Cleaning rules (found in the data audit, notebooks/01_data_audit.ipynb):
 - Some drill names are inconsistent spellings of the same drill
   (e.g. PASS_PRO-MIRROR_DRILL vs PASS_PRO_MIRROR_DRILL) -> normalized here.
 - combine_tracking contains BALL rows (nfl_id null) -> dropped by default.
+- `a` is an unsigned magnitude (never negative) in both combine and game
+  tracking; it cannot distinguish braking from accelerating. Derive signed
+  acceleration from smoothed speed instead.
 """
 from pathlib import Path
 
