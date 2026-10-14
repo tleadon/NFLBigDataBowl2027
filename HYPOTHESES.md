@@ -246,3 +246,7 @@ Many DB speed scores sit at exactly 0 ("good but not elite"), so a single extra 
 - "Very good / enough speed but not elite" = 0. "Lacks elite speed" with no positive counterpart = −1. "Has the speed to carry verticals" = +1.
 
 **New gate:** a second coder applies the revised rules to a **new** random 10 DB reports (not the first sample). Sign agreement on `top_speed` must be ≥ 70%. V1/V2 remain untested until it passes. WR tags (gate passed under Amendment 3) are unchanged.
+
+#### Amendment 4 re-tag gate — Oct 14, 2026: PASSED
+
+Under the revised rules, `top_speed` was re-tagged for all 69 found DB reports (56 with a speed statement). An independent coder tagged a new random 10. Agreement: presence 100%, sign agreement 75% (6 of 8 tagged both; gate ≥ 70%), score r = 0.88, no opposite-sign cases. V1/V2 now run on the re-tagged scores.
