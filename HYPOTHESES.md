@@ -186,3 +186,44 @@ Scouting reports found for 78 of 106 WRs (2023: 38, 2024: 27, 2025: 13; PFN wrot
 - Scouts' speed judgments track the sensors.
 - Scouts *may* see some in-game speed beyond the 40 (suggestive, not established).
 - Neither scouts nor sensors anticipate rookie separation. Exploratory: no scouting trait predicts it.
+
+### Amendment 4 — Oct 14, 2026: do scouts' speed notes see game speed the 40 misses? (fresh test on DBs)
+
+**Status: FINAL. Committed before any DB scouting report was tagged or joined to data.**
+
+**Why.** K2 (WR) was borderline: scouts' speed judgments predicted in-game top speed beyond the 40 at partial r = 0.25 [−0.00, 0.50]. Exploratory follow-ups on the same WRs (not confirmatory):
+
+- Part of the signal is role: receivers scouts call fast run more vertical routes (r = 0.30). Controlling for route mix and slot share gives 0.19 [−0.08, 0.45].
+- On vertical routes only (GO/POST/CORNER/WHEEL, where everyone has the chance to reach top speed), it holds: 0.26 [0.02, 0.48].
+- The signal appeared concentrated in *negative* speed notes ("lacks long speed"): such WRs ran −0.19 mph vs. their 40-based prediction.
+
+Because these patterns were found by looking at WR data, they're tested here on players not yet examined: **defensive backs** (CB, FS, SS, DB).
+
+**Data.** Pro Football Network pre-draft reports, same procedure as Amendment 3: tagging blind to all player data, tags and ≤ 10-word evidence only, one rater per player. DB codebook:
+
+- `top_speed`: long speed, recovery speed, can carry vertical routes, "lacks top-end speed", can be beaten deep for lack of speed
+- `burst`: closing burst, click-and-close, explosiveness, acceleration
+- `cod_agility`: hip fluidity, flipping hips, transitions out of the backpedal, change of direction, "stiff", "tight-hipped"
+- `backpedal`: quality of the pedal, staying low, weight distribution
+- `play_strength`: physicality in press, tackling strength, taking on blocks
+
+Only `top_speed` is used in the primary hypotheses.
+
+**Frozen measures:**
+
+- *Scout speed score:* mean polarity of the `top_speed` tags (−1 to +1).
+- *Tracked 40 top speed:* the player's max provided `s` across 40-yard reps.
+- *Deep-coverage top speed (primary game measure):* regular-season plays where the player has a `coverage_assignment` and `pass_length` ≥ 15 yards. Per play, max `s` from `ball_snap` onward (frames with `s` > 12 yd/s dropped). Player value = mean of the top third of per-play maxima, ≥ 20 such plays. Deep throws are where a DB has to run flat out, so opportunity is roughly equal.
+- *Secondary game measure:* the same over all coverage snaps (≥ 50).
+- *Game-speed residual:* residual of deep-coverage top speed regressed on 40 top speed (OLS across qualifying DBs), in mph.
+
+**Primary hypotheses (DB):**
+
+- **V1 — Replication.** Scout speed score predicts deep-coverage top speed beyond 40 top speed: partial r > 0, 95% bootstrap CI excluding 0.
+- **V2 — Negative notes.** DBs with a negative scout speed score (< 0) have a lower mean game-speed residual than DBs with a score ≥ 0. Difference in means, 95% bootstrap CI excluding 0.
+
+**Statistics.** Players resampled, 5,000 draws; Spearman as robustness. Expected n ≈ 40–50, so only |r| ≳ 0.35 is reliably detectable. V2's negative group may be small; report its size, and if it has fewer than 8 players, call V2 underpowered rather than failed.
+
+**Tagging quality gate.** An independent second coder re-tags 10 random DB reports. `top_speed` sign agreement must be ≥ 70% before testing.
+
+**Exploratory, after the primary tests:** pooled WR + DB analysis; position-specific differences (CB vs S).
