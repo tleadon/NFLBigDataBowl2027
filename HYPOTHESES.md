@@ -227,3 +227,22 @@ Only `top_speed` is used in the primary hypotheses.
 **Tagging quality gate.** An independent second coder re-tags 10 random DB reports. `top_speed` sign agreement must be ≥ 70% before testing.
 
 **Exploratory, after the primary tests:** pooled WR + DB analysis; position-specific differences (CB vs S).
+
+#### Amendment 4 tagging gate — Oct 14, 2026: FAILED, codebook revised before any test
+
+The second coder (10 random DB reports) agreed with the first on `top_speed` sign in only 44% of players (gate: ≥ 70%). Score correlation was 0.87; other traits passed at 70–100%. Both coders found the same core statements. The disagreements came from:
+
+1. "range" counted as speed by one coder only;
+2. "foot speed" counted as top speed by one coder only;
+3. one coder re-tagging the same claim each time a summary restated it.
+
+Many DB speed scores sit at exactly 0 ("good but not elite"), so a single extra tag flips the sign.
+
+**Revised `top_speed` rules (DB), applied by re-tagging `top_speed` for ALL DBs before any test:**
+
+- Tag only statements explicitly about straight-line, long or recovery **speed**. "Range", "flies around", "downhill" and "instincts" alone are not speed.
+- "Foot speed", "quick feet" and short-area quickness are `burst`, not `top_speed`.
+- Tag each distinct claim **once** per report. Summary restatements of a claim already tagged are not re-tagged.
+- "Very good / enough speed but not elite" = 0. "Lacks elite speed" with no positive counterpart = −1. "Has the speed to carry verticals" = +1.
+
+**New gate:** a second coder applies the revised rules to a **new** random 10 DB reports (not the first sample). Sign agreement on `top_speed` must be ≥ 70%. V1/V2 remain untested until it passes. WR tags (gate passed under Amendment 3) are unchanged.

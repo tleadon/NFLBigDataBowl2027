@@ -41,7 +41,9 @@ def trait_scores(tags: pd.DataFrame, key: str = "player") -> pd.DataFrame:
     the writer and the number of movement tags."""
     t = tags[~tags["trait"].isin(NON_TAGS)]
     scores = t.pivot_table(index=key, columns="trait", values="polarity", aggfunc="mean")
-    scores = scores.reindex(columns=list(CODEBOOK))
+    # WR codebook columns always present (NaN if unused); other positions' traits (e.g. DB `backpedal`) kept as found
+    extra = sorted(set(scores.columns) - set(CODEBOOK))
+    scores = scores.reindex(columns=list(CODEBOOK) + extra)
     scores["scout_agility"] = scores[["cod_agility", "route_sharpness"]].mean(axis=1, skipna=True)
     meta = tags.groupby(key).agg(writer=("writer", "first"),
                                  n_tags=("trait", lambda s: int((~s.isin(NON_TAGS)).sum())),
