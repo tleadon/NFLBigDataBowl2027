@@ -250,3 +250,14 @@ Many DB speed scores sit at exactly 0 ("good but not elite"), so a single extra 
 #### Amendment 4 re-tag gate — Oct 14, 2026: PASSED
 
 Under the revised rules, `top_speed` was re-tagged for all 69 found DB reports (56 with a speed statement). An independent coder tagged a new random 10. Agreement: presence 100%, sign agreement 75% (6 of 8 tagged both; gate ≥ 70%), score r = 0.88, no opposite-sign cases. V1/V2 now run on the re-tagged scores.
+
+#### Results — Oct 14, 2026 (`notebooks/06_db_scout_speed.ipynb`)
+
+| | Result | Verdict |
+|---|---|---|
+| V1 | partial r(scout speed, deep-coverage top speed \| 40) = 0.26, 95% CI [−0.13, 0.58], n = 35 | Fail |
+| V2 | negative-note DBs vs rest: −0.33 mph, CI [−0.91, 0.25] (12 vs 23) | Fail |
+| Secondary | all-coverage top speed: 0.36 [0.03, 0.64], n = 37 | CI excludes 0 |
+| Exploratory (listed above) | pooled WR (deep routes, n = 51) + DB (n = 35): r = 0.26 [0.04, 0.45], p = 0.02, Q = 0.00 | Suggestive |
+
+**Interpretation:** the confirmatory DB tests don't pass on their own (small n, measure reliability 0.63). Two independent position groups give the same estimate, and the exploratory pooled analysis clears zero. Scouts' speed judgments carry a small amount of game-speed information beyond the stopwatch: **suggestive, not confirmed.** The "negative notes carry the signal" asymmetry isn't supported for DBs: positive-note DBs run +0.13 mph and negative-note DBs −0.22 mph vs. their 40-based prediction.
