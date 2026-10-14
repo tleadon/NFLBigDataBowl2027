@@ -168,3 +168,21 @@ An independent second coder re-tagged 10 random pilot reports from the URLs and 
 | route_sharpness | 78% (n = 9) | 0.86 | 0 |
 
 **Gate passed.** All disagreements are positive vs mixed, never opposite verdicts. `play_strength` agrees poorly (44% sign agreement); it isn't used in any primary hypothesis.
+
+#### Results — Oct 14, 2026 (`notebooks/05_scouts_vs_sensors.ipynb`)
+
+Scouting reports found for 78 of 106 WRs (2023: 38, 2024: 27, 2025: 13; PFN wrote full reports only for top 2025 WRs).
+
+| | Result | Verdict |
+|---|---|---|
+| K1 | r(scout speed, 40 top speed) = 0.52, 95% CI [0.35, 0.67], n = 66 | **Pass** |
+| K2 | partial r(scout speed, in-game top speed \| 40) = 0.25, CI [−0.00, 0.50], n = 51 | Fail (CI lower bound at zero) |
+| K3 | partial r(scout agility, separation \| weight, 40) = 0.08, CI [−0.15, 0.30], n = 49 | Fail |
+| K3b | + draft slot: 0.10, CI [−0.17, 0.31] | Fail |
+
+**Robustness, single rater (Cummings):** K1 0.68 [0.48, 0.83]; K2 0.32 [0.05, 0.57]; K3 ≈ 0. Spearman agrees.
+
+**Interpretation:**
+- Scouts' speed judgments track the sensors.
+- Scouts *may* see some in-game speed beyond the 40 (suggestive, not established).
+- Neither scouts nor sensors anticipate rookie separation. Exploratory: no scouting trait predicts it.
