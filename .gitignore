@@ -20,3 +20,6 @@ outputs/cache/
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Animations (large; commit only final picks)
+outputs/animations/
