@@ -10,6 +10,9 @@ Current direction checked against: scouts' pre-draft speed notes vs. sensor and 
 
 | Topic | Answer | Source |
 |---|---|---|
+| **Null results** | **A writeup that tests a specific Combine → game link and finds no meaningful relationship still passes Requirement 1**: "we will not grade based purely off what specific results are found". In-game tracking measures such as **top speed count as game performance**; play outcomes aren't required | Tom Bliss, [749298](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/749298) |
+| `player_get_off` reference | Measured from the ball's location at the snap; ball position isn't provided | Tom Bliss, [748114](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748114) |
+| Submission form | Submit a Kaggle Writeup with the public notebook attached; a Discussion post isn't a submission | Paul Mooney, [747098](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747098) |
 | WR/TE coverage | WR/TE rows exist **only on plays where they ran a route**, so their blocking snaps are absent by design (tracked on ~61% / ~42% of career snaps). "Route ran" = tried to get open for a pass | Tom Bliss, [748491](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748491), [748757](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748757) |
 | Unmatched player-play keys | Tracking with no `player_play` row = play killed by a pre-snap penalty. `player_play` row with no tracking = WR/TE who didn't run a route (assume blocking). These are the **only** two causes, same in PRE/REG/POST | Tom Bliss, [747108](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747108), [748757](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748757) |
 | BALL frames / 13 missing players | BALL `nfl_id` = the drilling player (data dictionary corrected). The 13 players with no `player_play` rows never took the field; they can be used as an outcome. `lined_up_position` "NA" = pre-snap penalty play | Tom Bliss, [747108](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747108) |
@@ -29,6 +32,8 @@ Open (no host answer yet): whether `pressure_allowed` is TRUE for both blockers 
 
 - **LEFT/RIGHT in drill names looks like alignment side, not break direction.** Outside-breaking routes turn toward the named side 74–86% of the time; DAGGER (inside break) turns the other way 75%; curls are mixed. Combine x/y looks like a normal right-handed frame. Not host-confirmed. ([749574](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/749574))
 - **Reaction-drill cue timing is unknown** (wave, backpedal-and-react): recordings start at drill start, so the reaction onset can't be located. Same thread; the host answer in 748921 confirms there are no phase annotations.
+- **Pressure vs. hurry inconsistencies** (no host answer yet). In one eligible rush sample, all 1,458 non-null `time_to_pressure` values equal `time_to_qb_hurry`, but 22 rows have a hurry time with pressure NA. One sack (game 2024110301, play 835) has both times NA. 87 rows have `time_to_pressure` = 2.5 exactly with `quick_pressure` = FALSE, so "quick" means < 2.5 s. One designed QB run has `blitzing` = TRUE with an empty `pass_result`. ([746678](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/746678)) Our Amendment 2 pressure definition ORs pressure, hurry and sack, so it already counts these rows.
+- External pre-draft data is being shared: CFBD college production and RAS percentiles ([747720](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747720)). Hosts point people to nflreadr for context joins.
 - **2,497 tracking keys with no `player_play` row and 1,750 the other way** (WR 1,760 / TE 721 / FB 16). Now explained by the host (see table). ([747584](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747584))
 
 ### New notebooks (~235 public, up from ~70)
@@ -49,6 +54,7 @@ Several new notebooks are labelled "companion / reproducibility notebook for the
 
 ### Implications for us
 
+0. **Null results are safe under the gate** (749298), and game top speed is an accepted outcome. That matters for the speed tests in notebooks 05–06 (Amendments 3–4) whatever they found. The story still has to carry the Football score.
 1. Our WR top-speed and separation measures only see route-running snaps (host-confirmed). That fits our vertical-route measure, but say so in the writeup.
 2. `nfl_position` is the **current** position. Amendment 4 picked DBs by position; check whether it used `players.nfl_position` or the Combine position, and report it. Don't change the pre-registered sample after the fact.
 3. Cite *Indy or Tape?*, *Signal Before Scouting* and the audit notebook for the 40 → game top speed baseline rather than presenting it as new.
