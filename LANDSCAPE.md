@@ -2,6 +2,58 @@
 
 What other competitors are doing and what the hosts have clarified. Checked Oct 8, 2026 (two days after launch). Recheck every week or two: novelty is scored, so we need to know what's already public.
 
+## Update 2026-10-16
+
+Current direction checked against: scouts' pre-draft speed notes vs. sensor and game speed (Amendments 3–4, notebooks 05–06).
+
+### New host clarifications
+
+| Topic | Answer | Source |
+|---|---|---|
+| WR/TE coverage | WR/TE rows exist **only on plays where they ran a route**, so their blocking snaps are absent by design (tracked on ~61% / ~42% of career snaps). "Route ran" = tried to get open for a pass | Tom Bliss, [748491](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748491), [748757](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748757) |
+| Unmatched player-play keys | Tracking with no `player_play` row = play killed by a pre-snap penalty. `player_play` row with no tracking = WR/TE who didn't run a route (assume blocking). These are the **only** two causes, same in PRE/REG/POST | Tom Bliss, [747108](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747108), [748757](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748757) |
+| BALL frames / 13 missing players | BALL `nfl_id` = the drilling player (data dictionary corrected). The 13 players with no `player_play` rows never took the field; they can be used as an outcome. `lined_up_position` "NA" = pre-snap penalty play | Tom Bliss, [747108](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747108) |
+| Row counts | Data-tab row counts removed; the CSVs are the full dataset, no extra filter expected | Tom Bliss, [747584](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747584) |
+| `nfl_position` | **Current position as of this season**, not draft position. For draft position use the Combine position in `combine_results.csv` | Tom Bliss, [748531](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748531) |
+| Screens | No screen flag. Suggested: `pass_length` ≤ 0, or join nflreadr FTN charting | same |
+| Double teams | `pass_rushers_encountered` counts the rusher for **both** blockers | same |
+| Pass-rush drill | Bags 4 yd from center each side, second set 4 yd behind, finish cone 7 yd behind center. **Left side = rip, right side = swim.** First/last frame = start/end of drill. No rip/swim mapping per attempt. No video link; YouTube examples only | Tom Bliss, [748656](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748656) |
+| Recording boundaries | Recordings start at the beginning of the drill; no event-to-footage mapping | Tom Bliss, [748921](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748921) |
+| Judges' notebooks | Judges run notebooks with **Internet on** | Tom Bliss, [748879](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748879) |
+| Video | A YouTube video is fine as long as it uses no actual NFL game/Combine film | Tom Bliss, [748776](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748776) |
+| Eligibility | Undergrad graduating Dec 2026 may stay on a University Track team (status verified for winners) ([748725](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748725)). AWS employees can take part but can't win prizes ([748716](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748716)). No prediction competition this year ([746521](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/746521)) | Tom Bliss |
+
+Open (no host answer yet): whether `pressure_allowed` is TRUE for both blockers on a double-team ([748531](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748531)); whether a missing `pressure_allowed` / tackle value means "no event" or "not applicable" ([748921](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/748921)); international University Track eligibility ([749037](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/749037)).
+
+### New data issues from competitors
+
+- **LEFT/RIGHT in drill names looks like alignment side, not break direction.** Outside-breaking routes turn toward the named side 74–86% of the time; DAGGER (inside break) turns the other way 75%; curls are mixed. Combine x/y looks like a normal right-handed frame. Not host-confirmed. ([749574](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/749574))
+- **Reaction-drill cue timing is unknown** (wave, backpedal-and-react): recordings start at drill start, so the reaction onset can't be located. Same thread; the host answer in 748921 confirms there are no phase annotations.
+- **2,497 tracking keys with no `player_play` row and 1,750 the other way** (WR 1,760 / TE 721 / FB 16). Now explained by the host (see table). ([747584](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/747584))
+
+### New notebooks (~235 public, up from ~70)
+
+Several new notebooks are labelled "companion / reproducibility notebook for the writeup", so some teams are close to submitting.
+
+| Direction | New examples | Note |
+|---|---|---|
+| **Pricing the Combine in NFL evidence** (new lane) | "[Worth 44 Snaps: When Film Beats the Combine](https://www.kaggle.com/code/jasonrobinson1/worth-44-snaps-when-film-beats-the-combine)" (DL/EDGE: the pre-draft profile is worth ~44 pass-rush snaps, 42 of them from edge vs. interior; Combine burst adds nothing once the draft profile is known; game burst reliable after 8 snaps), "[Indy or Tape? Pricing a Combine Workout](https://www.kaggle.com/code/olsols4/indy-or-tape-pricing-a-combine-workout)" (Combine prior + game updates for **WR top speed**, "worth eight games", with a deep-route usage adjustment) | "Film" here means **game tracking**, not scouting reports. *Indy or Tape* models the same WR game-top-speed outcome that our K2 uses, with a similar deep-route control |
+| **Combine vs. draft slot / playing time** | "[Who Beat Their Combine? 2023-25 Rookies](https://www.kaggle.com/code/dariushafshar/who-beat-their-combine-2023-25-rookies)" (9 votes; draft slot R² 0.53, Combine 0.04, Combine adds +0.005 beyond the draft; team-level section; joins public FTN snap counts), "Speed buys snaps, not scores", "Do Combine Sensors Add Value Beyond the Draft?" | Useful citation for our "draft slot already priced in" control. No scouting text |
+| **"Scout" in the title, tracking only** | "[Signal Before Scouting](https://www.kaggle.com/code/pratheekshs/signal-before-scouting-bdb-2027)" (reliability ceilings for 40 → game top speed, DL burst → get-off, WR cuts → separation), "[BDB27 Scouts Guide Combine Tracking](https://www.kaggle.com/code/skontherocks/bdb27-scouts-guide-combine-tracking)", "[Trust Before You Scout](https://www.kaggle.com/code/aido05/trust-before-you-scout-nfl-bdb-2027)", "[Before a Combine Turn Becomes a Scouting Score](https://www.kaggle.com/code/faridjafarlee/before-a-combine-turn-becomes-a-scouting-score)" | Checked: none uses scouting-report text; "scout" means the audience. *Signal Before Scouting* overlaps our S0/notebook 03 (40 → game top speed) |
+| **WR cuts / braking** | "[Don't Grade an Unobserved Cut](https://www.kaggle.com/code/jeovaanderson/don-t-grade-an-unobserved-cut-bdb-2027)" (now top 15: whole-route braking doesn't measure the turn; SLANT signal fails under an equal window), "The Combine Can't See the Cut", "Cut Recovery, Put to the Test", "The flying thirty", "Curl Braking", ~15 more | Still the most crowded lane, mostly negative results |
+| **Pass rush** | "Bend Before Sacks" (8 votes), "Curved Burst Efficiency", "ABBE", "Stop Signs: 3-cone braking and NFL pressure", "The Two-Yard Clock: 26,623 pass rushes", "First-Step Translation" | Crowded |
+| **OL** | "OL plant gap vs pressures allowed", "BDB 2027 OL Flip Time", "A Pull Drill Is Not a Pass Set", "Rookie vs Rookie: Combine Traits in Trench Reps" | Growing |
+| **Other** | "Combine Role Audit: DL r −0.63 to −0.02", "BDB27 Join and Leakage Audit Kit", "Who Faced Whom: rookie vs rookie", "Motor Species in the 3-Cone Drill", "Beyond 40-Yards: Acceleration & Longevity" | — |
+
+**Overlap alert: none for the core idea.** No public notebook (checked titles of all ~235, plus a keyword search inside the eight closest) uses scouting-report text or tests scouts' judgments against sensors. The closest is [Indy or Tape?](https://www.kaggle.com/code/olsols4/indy-or-tape-pricing-a-combine-workout): it models WR in-game top speed from Combine tracking with a deep-route adjustment, which is our *baseline* (40 → game top speed), not the scout increment. [Worth 44 Snaps](https://www.kaggle.com/code/jasonrobinson1/worth-44-snaps-when-film-beats-the-combine)' "film vs. Combine" framing is close in wording, so we should avoid "film" for scouting reports in our title.
+
+### Implications for us
+
+1. Our WR top-speed and separation measures only see route-running snaps (host-confirmed). That fits our vertical-route measure, but say so in the writeup.
+2. `nfl_position` is the **current** position. Amendment 4 picked DBs by position; check whether it used `players.nfl_position` or the Combine position, and report it. Don't change the pre-registered sample after the fact.
+3. Cite *Indy or Tape?*, *Signal Before Scouting* and the audit notebook for the 40 → game top speed baseline rather than presenting it as new.
+4. Some teams already have reproducible companion notebooks. Judges run notebooks with Internet on, but the public notebook should still read our scouting tags from a derived file rather than scrape PFN at run time (check the PFN terms first).
+
 ## Host clarifications (Discussion tab)
 
 | Topic | Answer | Source |
