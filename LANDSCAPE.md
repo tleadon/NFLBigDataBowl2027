@@ -2,6 +2,59 @@
 
 What other competitors are doing and what the hosts have clarified. Checked Oct 8, 2026 (two days after launch). Recheck every week or two: novelty is scored, so we need to know what's already public.
 
+## Update 2026-11-24
+
+Checked manually: the scheduled task's Nov 17 and Nov 23 runs stopped at tool-permission prompts. Current direction checked against: scouts' pre-draft notes vs. sensor and game speed (Amendments 3–4, `OUTLINE.md`).
+
+### Overlap alert: none for the core idea
+
+- **~700 public notebooks** (up from ~235 on Oct 16; 509 run since then, 214 since Nov 10).
+- No public notebook uses scouting-report text: all 17 titles with "scout / grade / film / tape / report" were scanned, and the closest six were read in full.
+  - "Scout" means the audience ("[What can a scout trust?](https://www.kaggle.com/code/misaeldifocontrera/what-can-a-scout-trust-reliability-and-validity)", "[NFL Scouts Storybook](https://www.kaggle.com/code/subhanjan33/nfl-scouts-storybook-visual-experience)").
+  - "Film" and "tape" mean game tracking ("[The Handoff: rookie film vs the Combine](https://www.kaggle.com/code/rohanmalla/the-handoff-rookie-film-vs-the-combine)", "Indy or Tape?").
+- No Kaggle dataset of scouting reports or draft profiles (searched "scouting report", "draft profile", "nfl draft scouting", "pro football network", "prospect report").
+- **Close to our supporting findings, not the core:** "[What can a scout trust?](https://www.kaggle.com/code/misaeldifocontrera/what-can-a-scout-trust-reliability-and-validity)" is a writeup companion with a reliability atlas, 40 peak speed → game top speed, and what peak speed adds beyond the 40 time. That overlaps our notebooks 02–03. "[Before you grade game speed](https://www.kaggle.com/code/karel22/before-you-grade-game-speed)" covers game-speed measurement science.
+
+### Where the field is (title keywords; categories overlap)
+
+| Direction | Notebooks | Active since Nov 1 |
+|---|---|---|
+| Speed / 40 translation | 159 | 82 |
+| WR cuts / routes / separation | 118 | 56 |
+| Pass rush / DL / edge | 78 | 33 |
+| Reliability / audit / data quality | 77 | 29 |
+| Draft / value / playing time | 31 | 11 |
+| OL / pass protection | 16 | 3 |
+| DB / coverage | 15 | 10 |
+| Tight ends | 1 | 1 |
+
+21 notebooks are labelled as writeup companions or submissions, so teams are submitting.
+
+### Field-wide trends
+
+- **Pre-registration is now common.** Enough teams posted SHA-256 hashes that Kaggle staff asked them to stop, attributing the trend to agentic coding tools ([759621](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/759621)). Rigor alone no longer differentiates; content has to. Staff-recommended ways to evidence pre-registration: timestamped private notebook versions, **git commit hashes and dates cited in the writeup** (what we have), or a description in the writeup.
+- **2026-season out-of-time tests.** Several teams freeze predictions and test them on the ongoing 2026 season. An unofficial nflverse snapshot is on Kaggle (`johncodygersonsespee/nflverse-snapshot-2026-11-20`).
+- Another team published a pre-registration dataset for a get-off analysis (`vladimirradev07/bdb-2027-p5-preregistration`).
+
+### New host clarifications
+
+| Topic | Answer | Source |
+|---|---|---|
+| `a` (acceleration) | **Magnitude, never negative**, measured by the device rather than from changes in speed; it can read 0 while speed changes. Derive signed acceleration from x/y (confirms our notebook 02 approach) | Tom Bliss, [761103](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/761103) |
+| In-game top speed as the Gate 1 outcome | **Qualifies**, adjusted for position and context; inconclusive results reported properly also qualify | Tom Bliss, [760644](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/760644) |
+| Notebook license | Public Kaggle notebooks are **Apache 2.0** and can't be changed | Addison Howard, [761464](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/761464) |
+| External / previous BDB data | Allowed if public and permissively licensed, but **judges focus on submissions that predominantly use the 2027 data as the core** | Tom Bliss, Addison Howard, [759641](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/759641), [760921](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/760921) |
+| Pre-registration hashes | Not needed in the forum; judges only read the writeup and notebook | Addison Howard, [759621](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/759621) |
+
+Open: whether derived player-level records may be published in a public notebook ([760842](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/760842)). That matters for publishing our scouting tags.
+
+### Implications for us
+
+1. The scouting-report angle is **still unique**, and the core story is safe on novelty.
+2. Our reliability and pre-registration work is now common, so it supports the story but can't headline it.
+3. **External-data caution:** the scouting tags are external data. Keep the 2027 tracking data as the core of the story, with scouting reports as the comparison lens.
+4. Possible upgrade: a 2026-season out-of-time check, e.g. NGS separation or speed for our receivers via nflverse.
+
 ## Update 2026-10-16
 
 Current direction checked against: scouts' pre-draft speed notes vs. sensor and game speed (Amendments 3–4, notebooks 05–06).
