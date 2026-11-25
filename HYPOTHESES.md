@@ -304,3 +304,21 @@ Only `get_off` is used in the primary hypotheses.
 **Statistics.** Players resampled, 5,000 bootstrap draws, 95% CIs; Spearman as robustness. Expected n ≈ 35–50, so only |r| ≳ 0.35–0.4 is reliably detectable; we report intervals. If fewer than 25 players have both a `get_off` tag and the game measure, report as underpowered rather than as a test.
 
 **Tagging gate.** An independent second coder tags 10 random DL reports. Sign agreement on `get_off` must be ≥ 70% before testing, with the same revise-and-retag procedure as Amendment 4 if it fails.
+
+#### Amendment 5 tagging gate — Nov 25, 2026: PASSED
+
+DL reports found for 71 of 118 rushers (2023: 37, 2024: 21, 2025: 13); 57 have a `get_off` tag. An independent coder tagged `get_off` in 10 random reports: presence agreement 100%, sign agreement 100% (8 of 8 tagged by both), score r = 1.00.
+
+#### Results — Nov 25, 2026 (`notebooks/07_dl_scout_getoff.ipynb`)
+
+| | Result | Verdict |
+|---|---|---|
+| G1 | r(scout get-off, alignment-adjusted get-off) = −0.04, 95% CI [−0.34, 0.31], n = 41 | Fail |
+| G2 | partial r beyond 10-yd split and weight = −0.18 [−0.54, 0.29], n = 31 | Fail |
+| G3 | partial r with pressure rate beyond pick, weight, 10-yd split = −0.02 [−0.47, 0.41], n = 31 | Fail |
+
+**Robustness:** listed-position adjustment −0.04; single rater −0.05; Spearman agrees.
+
+**Interpretation:** scouts' get-off grades don't track in-game get-off. They're nearly all positive (33 of 57 maximal, 3 negative), so they barely separate players.
+
+**Exploratory, not used:** `bend` shows an inverse partial correlation with pressure (−0.44); treated as likely noise (post hoc, appears only with controls, no football explanation).
