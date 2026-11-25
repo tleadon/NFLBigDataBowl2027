@@ -42,7 +42,10 @@ warnings.filterwarnings("ignore")
 
 IN_KAGGLE = os.path.exists("/kaggle/input")
 WORK = "/kaggle/working" if IN_KAGGLE else os.environ.get("BDB_WORK", os.path.abspath("bdb_work"))
-os.makedirs(WORK, exist_ok=True)
+# Converted competition data and the embedded modules go to scratch space that Kaggle does NOT publish
+# as notebook output (the rules forbid redistributing the competition data). Only figures go to WORK.
+SCRATCH = "/tmp/bdb" if IN_KAGGLE else os.path.join(os.path.dirname(WORK), "scratch")
+os.makedirs(WORK, exist_ok=True); os.makedirs(SCRATCH, exist_ok=True)
 
 if IN_KAGGLE:
     RAW = os.path.dirname(sorted(glob.glob("/kaggle/input/**/players.csv", recursive=True), key=len)[0])
@@ -51,7 +54,7 @@ if IN_KAGGLE:
 else:
     RAW = os.environ["BDB_RAW_DIR"]
     EXTERNAL = os.environ.get("BDB_EXTERNAL_DIR", os.path.join(WORK, "no_scouting_tags"))
-os.environ.update(BDB_RAW_DIR=RAW, BDB_PARQUET_DIR=os.path.join(WORK, "parquet"),
+os.environ.update(BDB_RAW_DIR=RAW, BDB_PARQUET_DIR=os.path.join(SCRATCH, "parquet"),
                   BDB_EXTERNAL_DIR=EXTERNAL, BDB_FIG_DIR=os.path.join(WORK, "figures"))
 HAVE_TAGS = os.path.exists(os.path.join(EXTERNAL, "scout_tags.csv"))
 
@@ -63,7 +66,7 @@ print("competition data:", RAW)
 print("scouting tags:", "attached" if HAVE_TAGS else "not attached (section 6 shows saved results)")"""),
         code("# The project's analysis modules, embedded verbatim from the repository's src/ folder\n"
              f"SOURCES = {json.dumps(sources)}\n"
-             "SRC = os.path.join(WORK, 'src'); os.makedirs(SRC, exist_ok=True)\n"
+             "SRC = os.path.join(SCRATCH, 'src'); os.makedirs(SRC, exist_ok=True)\n"
              "for name, text in SOURCES.items():\n"
              "    open(os.path.join(SRC, name + '.py'), 'w', encoding='utf-8').write(text)\n"
              "sys.path.insert(0, SRC)\n"
@@ -128,6 +131,8 @@ if HAVE_TAGS:
         code("sep_tests"),
         md("**Pass-rush get-off (DL):** scouts praise nearly every rusher's first step, so their grade can't separate players."),
         code("display(getoff_tests)\nprint('distribution of scout get-off scores:', getoff_dist.to_dict())"),
+        md("## Output check\nOnly our figures are written to the notebook's output folder; the converted competition data stays in temporary storage."),
+        code("for root, _, files in os.walk(WORK):\n    for f in files:\n        print(os.path.relpath(os.path.join(root, f), WORK))"),
     ]
     nb = nbf.v4.new_notebook(cells=cells)
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
