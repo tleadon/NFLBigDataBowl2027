@@ -52,14 +52,18 @@ Limits: ≤ 2,000 words, < 10 figures/tables.
 
 ## Timeline
 
-| Weeks | Dates | Goal | Status |
-|---|---|---|---|
-| 1–2 | Oct 8–21 | Setup, data audit, read past winners + Discussion | Setup + audit done Oct 8 |
-| 3–4 | Oct 22–Nov 4 | Prototype A, B1, C. **Decide by Nov 4** | |
-| 5–8 | Nov 5–Dec 2 | Build metric, validation, robustness; draft figures | |
-| 9–10 | Dec 3–16 | Writeup v1, animation, scouting card; outside feedback | |
-| 11–12 | Dec 17–30 | **Freeze technical work ~Dec 20.** Cut to 2,000 words, accessible charts, public notebook reruns on Kaggle | |
-| 13 | Dec 31–Jan 6 | Submit by ~Jan 3 | |
+**Direction locked Nov 24: "Scouts vs. sensors"** (see `OUTLINE.md`, draft in `writeup/WRITEUP.md`).
+
+| Dates | Goal | Status |
+|---|---|---|
+| Oct 8–21 | Setup, data audit, research | Done |
+| Oct 22–Nov 23 | Reliability (nb 02), speed (03), pass rush (04), scouts vs sensors (05–06), player cards, animation | Done |
+| **Nov 24–30** | Writeup draft v1 (all sections, numbers verified); list missing figures | |
+| Dec 1–9 | Build final figures (forest plot, "who sees what" matrix, case-study cards, polished heatmap); decide on DL scouting tags | |
+| Dec 10–16 | Draft v2; outside readers (football friend, a non-football reader); public Kaggle notebook builds end to end | |
+| **Dec 17–20** | **Freeze technical work.** Only fixes after this | |
+| Dec 21–30 | Cut to ≤ 2,000 words; accessibility pass on charts; decide on making the GitHub repo public (for commit-hash pre-registration evidence) | |
+| Dec 31–Jan 3 | Submit Kaggle Writeup + attached public notebook (**target Jan 3**; hard deadline Jan 6, 23:59 UTC) | |
 
 ## Setup
 
