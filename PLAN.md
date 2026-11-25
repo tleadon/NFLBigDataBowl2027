@@ -63,7 +63,15 @@ Limits: ≤ 2,000 words, < 10 figures/tables.
 | Dec 10–16 | Draft v2; outside readers (football friend, a non-football reader); public Kaggle notebook builds end to end | |
 | **Dec 17–20** | **Freeze technical work.** Only fixes after this | |
 | Dec 21–30 | Cut to ≤ 2,000 words; accessibility pass on charts; decide on making the GitHub repo public (for commit-hash pre-registration evidence) | |
-| Dec 31–Jan 3 | Submit Kaggle Writeup + attached public notebook (**target Jan 3**; hard deadline Jan 6, 23:59 UTC) | |
+| Dec 31–Jan 3 | Submit Kaggle Writeup + attached public notebook (**target Jan 3**; hard deadline Jan 6, 23:59 UTC). **Make the GitHub repo public at submission** (decided Nov 25), after the checklist below | |
+
+### Before making the repo public (at submission)
+
+1. Scan the full git history for secrets: no tokens, `kaggle.json`, `access_token` or `.env` in any commit.
+2. Confirm no competition data in any commit: nothing under `data/`, no CSV/Parquet. The rules forbid redistribution.
+3. Confirm no scouting-report text in any commit. Tags and evidence phrases live only in git-ignored `data/external/`.
+4. Check committed notebook outputs show aggregates only, not raw rows.
+5. Then switch visibility to public and cite the pre-registration commit hashes in the writeup.
 
 ## Setup
 
