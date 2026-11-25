@@ -1,4 +1,4 @@
-<!-- DRAFT v1 · Nov 24, 2026 · target ≤ 2,000 words in the body (appendix excluded) · [FIG n] = figure slot · [TODO] = open item -->
+<!-- DRAFT v1.1 · Nov 25, 2026 (figures wired in) · target ≤ 2,000 words in the body (appendix excluded) · [FIG n] = figure slot · [TODO] = open item -->
 
 # What the Sensors Can't See
 ### Scouts, Combine tracking, and which number to trust for which trait
@@ -9,7 +9,8 @@ At the 2023 Combine, a future fifth-round receiver from BYU posted the fastest g
 
 Except it isn't. Puka Nacua's in-game top speed ranks in the **12th percentile** of rookie receivers. His separation at the throw ranks in the **10th**. The trait the sensors loved isn't what made him great. His pre-draft scouting report saw it coming: *"best in linear modes,"* *"near-elite body control in contested situations."* He won by catching the ball in traffic, not by running away from anyone.
 
-[FIG 1: animation of Nacua's fastest gauntlet rep beside his 70-yard touchdown against Cleveland (2023 week 13), with live speed traces. The tracking reproduces NGS's published 21.3 mph for that play.]
+![Puka Nacua: fastest Combine gauntlet rep (left) beside his 70-yard touchdown vs. Cleveland, 2023 week 13 (right), with live speed traces](../outputs/animations/puka_nacua.gif)
+*Figure 1. Tracking data only, at 10 Hz. Our tracking reproduces the 21.3 mph Next Gen Stats published for this play.* [TODO: re-export at writeup size; commit the final GIF]
 
 Every prospect now runs the Combine wearing 10 Hz sensors, and the numbers are seductive. This entry asks a practical question for scouting departments: **for which traits should you trust the tracked number, for which should you trust your scouts, and for which should you trust neither?**
 
@@ -41,7 +42,7 @@ Scouts see speed too. Their speed language agrees with the sensors at r = 0.52 (
 
 But "football speed" from the sensors doesn't hold up. Gauntlet top speed, speed while catching, repeats moderately for each player, yet it's unrelated to 40 speed (r = 0.02), to size, and to jumps. It adds nothing to the 40 for predicting game speed (partial r = 0.15, CI −0.13 to 0.42). Reports from the Combine suggest why: many receivers deliberately slow down in the gauntlet to secure catches. Nacua's 98th-percentile gauntlet speed was a catching style, not an athletic trait.
 
-[FIG 2: two panels. Tracked 40 top speed vs. in-game top speed (r = 0.57); gauntlet speed vs. in-game top speed (r = 0.09).]
+![Two scatter plots: tracked 40 top speed vs in-game top speed (r = 0.57); gauntlet top speed vs in-game top speed (r = 0.09)](../outputs/figures/writeup/fig2_speed_translation.png)
 
 ## 5. Where scouts add something: speed the stopwatch misses
 
@@ -55,18 +56,18 @@ Two receivers can run the same 40 and play at different speeds. Do scouts notice
 | Defensive backs (deep throws; pre-registered replication) | 35 | r = 0.26 (−0.09 to 0.55) |
 | **Combined** | **86** | **r = 0.26 (0.04 to 0.45)** |
 
-[FIG 3: forest plot of the three rows above.]
+![Forest plot: scout speed notes vs game speed beyond the 40, r = 0.26 for WRs, DBs and both combined](../outputs/figures/writeup/fig3_scout_speed_forest.png)
 
 Neither group clears the bar alone; samples of 35–50 players are small. The two independent groups give the same estimate, and together they exclude zero. That is a modest but real signal, and we report it as **suggestive rather than proven**: the pre-registered single-group tests didn't pass on their own, and the combined estimate was a planned exploratory analysis.
 
 What does that look like on a draft board? Two examples where scouts and the stopwatch disagreed:
 
-- **Andrei Iosivas** ran a 4.43, faster than 70% of the receivers in this cohort. His report: *"lacks the elite second gear."* In games he runs 0.8 mph slower than a 4.43 predicts.
-- **Terrion Arnold**'s tracked 40 ranked in the bottom fifth of defensive backs, but scouts liked his speed. He plays 1.0 mph faster than his 40 predicts.
+- **Andrei Iosivas** ran a 4.43, faster than 70% of the receivers in this cohort. His report: *"lacks the elite second gear."* On deep routes he runs 0.6 mph slower than a 4.43 predicts.
+- **Terrion Arnold**'s tracked 40 ranked in the bottom fifth of defensive backs, but scouts liked his speed. On deep throws he plays 1.0 mph faster than his 40 predicts.
 
 These are illustrations, not extra evidence. Counting every such disagreement, the games side with the scouts more often than with the stopwatch, but how often depends on how strictly "disagree" is defined (appendix).
 
-[FIG 4: scout speed verdict vs. game speed relative to the 40 prediction, all WRs and DBs, with Iosivas and Arnold labelled.]
+![Strip plot of game speed vs the 40-based prediction, by scout verdict (slow, mixed, fast), for WRs and DBs](../outputs/figures/writeup/fig4_scout_vs_stopwatch.png)
 
 ## 6. What nobody can see
 
@@ -78,7 +79,7 @@ These are illustrations, not extra evidence. Counting every such disagreement, t
 
 Scouts write about agility constantly, and their two coders agree on it. So agility is something only scouts claim to see.
 
-[FIG 5: "What tracking can measure", the repeat reliability of each drill × measure.]
+![Heatmap of repeat reliability for each drill and tracked measure; only top speed is consistently reliable](../outputs/figures/writeup/fig5_reliability.png)
 
 **Rookie separation is a blind spot for everyone.** After accounting for route, depth and coverage, only about 1.5% of the play-to-play variation in separation belongs to the receiver. Neither tracked measures nor any scouting trait predicted it: scouts' agility judgments came in at partial r = 0.08 (CI −0.15 to 0.30), and none of seven tagged traits cleared zero. For rookies, getting open appears to be mostly about role, scheme and quarterback, not a pre-draft trait.
 
@@ -122,7 +123,7 @@ Combine tracking has made the stopwatch better at one thing: top speed. It hasn'
 OPEN ITEMS FOR v2
 - [ ] Word count: body is currently ~1,700–1,900 words; recount after edits.
 - [ ] FIG 2 exists (outputs/figures/03_speed_translation.png); FIG 5 exists (02_drill_reliability.png, polish labels); FIG 1 animation exists (re-export at writeup size).
-- [ ] Build FIG 3 (forest plot) and FIG 4 (12 disagreements chart).
+- [x] Figures 2–5 built by `src/figures.py` (shared definitions in `src/measures.py`, verified to reproduce every published number).
 - [x] Disagreement count checked: NOT robust (2/2/2 at 70/30), so moved to the appendix; the body keeps the two examples only.
 - [x] DL reports tagged (Amendment 5, notebook 07): null; trust-guide row and section 6 updated.
 - [ ] Verify Nacua's rookie receiving-yards record (1,486 in 2023) and the NGS gauntlet claim (20.06 mph, fastest WR 2023) against a source; cite both.
