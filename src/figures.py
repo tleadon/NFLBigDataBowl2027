@@ -20,7 +20,7 @@ import kinematics as km  # noqa: E402
 import measures as ms  # noqa: E402
 
 warnings.filterwarnings("ignore")
-OUT = data.ROOT / "outputs" / "figures" / "writeup"
+OUT = Path(__import__("os").environ.get("BDB_FIG_DIR", data.ROOT / "outputs" / "figures" / "writeup"))
 
 # Validated categorical palette (slots 1-2, light mode) + text/grid tokens
 BLUE, ORANGE = "#2a78d6", "#eb6834"
@@ -84,9 +84,10 @@ def fig2_speed(con):
     _save(fig, "fig2_speed_translation")
 
 
-def fig3_forest():
-    """Scout speed judgment → game speed beyond the 40: WR, DB, pooled (notebook 06)."""
-    rows = [("Wide receivers", "deep routes", 51, 0.26), ("Defensive backs", "deep throws · replication", 35, 0.26)]
+def fig3_forest(wr=(51, 0.26), db=(35, 0.26)):
+    """Scout speed judgment → game speed beyond the 40: WR, DB, pooled (notebook 06).
+    Pass (n, r) for each group to draw from freshly computed results."""
+    rows = [("Wide receivers", "deep routes", wr[0], wr[1]), ("Defensive backs", "deep throws · replication", db[0], db[1])]
     est = []
     for name, sub, n, r in rows:
         se = 1 / np.sqrt(n - 4)

@@ -2,13 +2,15 @@
 
 Usage: python src/convert_to_parquet.py
 """
+import os
 from pathlib import Path
 
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "data" / "raw" / "nfl-big-data-bowl-2027"
-OUT = ROOT / "data" / "parquet"
+# Overridable so the same code runs on Kaggle (raw = /kaggle/input/..., out = /kaggle/working/...)
+RAW = Path(os.environ.get("BDB_RAW_DIR", ROOT / "data" / "raw" / "nfl-big-data-bowl-2027"))
+OUT = Path(os.environ.get("BDB_PARQUET_DIR", ROOT / "data" / "parquet"))
 
 
 def main() -> None:

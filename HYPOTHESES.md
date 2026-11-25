@@ -322,3 +322,7 @@ DL reports found for 71 of 118 rushers (2023: 37, 2024: 21, 2025: 13); 57 have a
 **Interpretation:** scouts' get-off grades don't track in-game get-off. They're nearly all positive (33 of 57 maximal, 3 negative), so they barely separate players.
 
 **Exploratory, not used:** `bend` shows an inverse partial correlation with pressure (−0.44); treated as likely noise (post hoc, appears only with controls, no football explanation).
+
+#### Correction — Nov 25, 2026 (separation player share)
+
+Notebooks 03 and 05 described separation as "~1.5% player-attributable per route", from a mixed model that hits a zero-variance boundary on some samples (on the full WR sample it returns 0%). A stable one-way random-effects ANOVA estimator on the context residuals gives **1.1% per route** (identical across the all-WR, ≥ 50-route and notebook-03 samples), with a player's season average still **reliable at 0.81–0.84**. No hypothesis or verdict changes. The writeup uses the ANOVA figures (`src/analysis.py::separation_player_share`).

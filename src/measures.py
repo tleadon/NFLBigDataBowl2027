@@ -88,13 +88,10 @@ def db_game_speed(con) -> pd.DataFrame:
     return pm[pm.nfl_id.isin(n[n >= 20].index)].groupby("nfl_id").play_max.agg(top_third).rename("deep_top").reset_index()
 
 
-def scout_speed(con) -> pd.DataFrame:
+def scout_speed(con=None) -> pd.DataFrame:
     """Scout top_speed score (mean polarity) for WRs (Amendment 3 tags) and DBs
-    (Amendment 4 revised re-tag)."""
-    names = con.execute("SELECT nfl_id, display_name FROM players").df()
-    wr = scouting.load_wr_tags().drop(columns="nfl_id", errors="ignore") \
-        .merge(names, left_on="player", right_on="display_name")
-    db = pd.read_csv(scouting.EXTERNAL / "scout_tags_db_speed_v2.csv")
-    t = pd.concat([wr[["nfl_id", "trait", "polarity"]], db[["nfl_id", "trait", "polarity"]]])
-    t = t[t.trait == "top_speed"]
+    (Amendment 4 revised re-tag), via scouting.load_all_tags() so it works from
+    either the working files or the public combined file."""
+    t = scouting.load_all_tags()
+    t = t[(t.trait == "top_speed") & t.group.isin(["WR", "DB"])]
     return t.groupby("nfl_id").polarity.mean().rename("scout_speed").reset_index()

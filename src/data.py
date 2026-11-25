@@ -16,12 +16,13 @@ Cleaning rules (found in the data audit, notebooks/01_data_audit.ipynb):
   tracking; it cannot distinguish braking from accelerating. Derive signed
   acceleration from smoothed speed instead.
 """
+import os
 from pathlib import Path
 
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
-PARQUET = ROOT / "data" / "parquet"
+PARQUET = Path(os.environ.get("BDB_PARQUET_DIR", ROOT / "data" / "parquet"))  # overridable for Kaggle
 
 DRILL_NAME_FIXES = {
     "PASS_PRO-MIRROR_DRILL": "PASS_PRO_MIRROR_DRILL",

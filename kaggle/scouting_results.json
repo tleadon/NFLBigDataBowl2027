@@ -1,0 +1,107 @@
+{
+ "speed_tests": [
+  {
+   "test": "K1",
+   "relationship": "scout speed \u2194 tracked 40 top speed (WR)",
+   "n": 66,
+   "r": 0.52,
+   "ci_low": 0.35,
+   "ci_high": 0.67,
+   "verdict": "pass"
+  },
+  {
+   "test": "K2",
+   "relationship": "scout speed \u2194 in-game top speed | 40 (WR, all routes)",
+   "n": 51,
+   "r": 0.25,
+   "ci_low": -0.01,
+   "ci_high": 0.5,
+   "verdict": "fail"
+  },
+  {
+   "test": "WR deep",
+   "relationship": "scout speed \u2194 deep-route top speed | 40 (WR; exploratory)",
+   "n": 51,
+   "r": 0.26,
+   "ci_low": 0.01,
+   "ci_high": 0.5,
+   "verdict": "pass"
+  },
+  {
+   "test": "V1",
+   "relationship": "scout speed \u2194 deep-coverage top speed | 40 (DB; pre-registered)",
+   "n": 35,
+   "r": 0.26,
+   "ci_low": -0.13,
+   "ci_high": 0.58,
+   "verdict": "fail"
+  }
+ ],
+ "pooled": [
+  {
+   "group": "WR + DB pooled",
+   "n": 86,
+   "r": 0.26,
+   "ci_low": 0.04,
+   "ci_high": 0.45,
+   "p": 0.019,
+   "Q": 0.0
+  }
+ ],
+ "sep_tests": [
+  {
+   "test": "K3",
+   "relationship": "scout agility \u2194 separation | weight, 40",
+   "n": 49,
+   "r": 0.08,
+   "ci_low": -0.15,
+   "ci_high": 0.28,
+   "verdict": "fail"
+  },
+  {
+   "test": "K3b",
+   "relationship": "\u2026 | weight, 40, draft slot",
+   "n": 49,
+   "r": 0.1,
+   "ci_low": -0.16,
+   "ci_high": 0.32,
+   "verdict": "fail"
+  }
+ ],
+ "getoff_tests": [
+  {
+   "test": "G1",
+   "relationship": "scout get-off \u2194 in-game get-off (alignment adj.)",
+   "n": 41,
+   "r": -0.04,
+   "ci_low": -0.34,
+   "ci_high": 0.31,
+   "verdict": "fail"
+  },
+  {
+   "test": "G2",
+   "relationship": "\u2026 | 10-yd split, weight",
+   "n": 31,
+   "r": -0.18,
+   "ci_low": -0.54,
+   "ci_high": 0.31,
+   "verdict": "fail"
+  },
+  {
+   "test": "G3",
+   "relationship": "scout get-off \u2194 pressure | pick, UDFA, weight, 10-yd split",
+   "n": 31,
+   "r": -0.02,
+   "ci_low": -0.46,
+   "ci_high": 0.41,
+   "verdict": "fail"
+  }
+ ],
+ "getoff_dist": {
+  "-1.0": 3,
+  "0.0": 16,
+  "0.5": 4,
+  "0.67": 1,
+  "1.0": 33
+ }
+}

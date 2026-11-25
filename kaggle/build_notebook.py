@@ -1,0 +1,164 @@
+"""Build the public Kaggle notebook from the repo's src/ modules.
+
+    python kaggle/build_notebook.py            # writes kaggle/what_the_sensors_cant_see.ipynb
+
+The notebook embeds the exact source of src/*.py (written to the working
+directory at run time), so the published analysis is the repo's code, not a copy.
+If the scouting-tag dataset isn't attached, the scouting sections show the
+saved aggregate results in kaggle/scouting_results.json instead.
+"""
+import json
+from pathlib import Path
+
+import nbformat as nbf
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULES = ["convert_to_parquet", "data", "kinematics", "measures", "scouting", "analysis", "figures"]
+md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
+
+
+def build() -> Path:
+    sources = {m: (ROOT / "src" / f"{m}.py").read_text(encoding="utf-8") for m in MODULES}
+    saved = json.loads((ROOT / "kaggle" / "scouting_results.json").read_text(encoding="utf-8"))
+
+    cells = [
+        md("""# What the Sensors Can't See — companion notebook
+
+Reproduces every number and figure in the Big Data Bowl 2027 writeup *What the Sensors Can't See: Scouts, Combine tracking, and which number to trust for which trait*, from the competition files.
+
+**Sections**
+1. Setup (installs nothing beyond `duckdb` if missing; converts the CSVs to Parquet)
+2. What 10 Hz Combine tracking can measure (reliability)
+3. Sprint speed vs. gauntlet speed → in-game speed
+4. Rookie separation: how much belongs to the receiver
+5. Pass rush: stopwatch, tracked burst and in-game get-off
+6. Scouts vs. sensors (needs the scouting-tag dataset; otherwise shows the saved results)
+
+Every hypothesis, metric definition and pass/fail threshold was committed to the project repository before it was tested; the pre-registration log (`HYPOTHESES.md`) records each test, including the ones that failed."""),
+
+        md("## 1 · Setup"),
+        code("""import os, sys, glob, subprocess, json, warnings
+warnings.filterwarnings("ignore")
+
+IN_KAGGLE = os.path.exists("/kaggle/input")
+WORK = "/kaggle/working" if IN_KAGGLE else os.environ.get("BDB_WORK", os.path.abspath("bdb_work"))
+os.makedirs(WORK, exist_ok=True)
+
+if IN_KAGGLE:
+    RAW = os.path.dirname(sorted(glob.glob("/kaggle/input/**/players.csv", recursive=True), key=len)[0])
+    tag_files = glob.glob("/kaggle/input/**/scout_tags.csv", recursive=True)
+    EXTERNAL = os.path.dirname(tag_files[0]) if tag_files else os.path.join(WORK, "no_scouting_tags")
+else:
+    RAW = os.environ["BDB_RAW_DIR"]
+    EXTERNAL = os.environ.get("BDB_EXTERNAL_DIR", os.path.join(WORK, "no_scouting_tags"))
+os.environ.update(BDB_RAW_DIR=RAW, BDB_PARQUET_DIR=os.path.join(WORK, "parquet"),
+                  BDB_EXTERNAL_DIR=EXTERNAL, BDB_FIG_DIR=os.path.join(WORK, "figures"))
+HAVE_TAGS = os.path.exists(os.path.join(EXTERNAL, "scout_tags.csv"))
+
+try:
+    import duckdb  # noqa: F401
+except ImportError:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb"], check=True)
+print("competition data:", RAW)
+print("scouting tags:", "attached" if HAVE_TAGS else "not attached (section 6 shows saved results)")"""),
+        code("# The project's analysis modules, embedded verbatim from the repository's src/ folder\n"
+             f"SOURCES = {json.dumps(sources)}\n"
+             "SRC = os.path.join(WORK, 'src'); os.makedirs(SRC, exist_ok=True)\n"
+             "for name, text in SOURCES.items():\n"
+             "    open(os.path.join(SRC, name + '.py'), 'w', encoding='utf-8').write(text)\n"
+             "sys.path.insert(0, SRC)\n"
+             "print('modules:', ', '.join(SOURCES))"),
+        code("""import time
+t0 = time.time()
+import convert_to_parquet
+convert_to_parquet.main()
+print(f"converted in {time.time() - t0:.0f} s")
+
+import pandas as pd
+import data, analysis, figures, scouting
+from IPython.display import Image, display
+pd.set_option("display.width", 200); pd.set_option("display.max_colwidth", 80)
+con = data.connect()"""),
+
+        md("""## 2 · What 10 Hz Combine tracking can measure
+
+The sensors themselves are accurate: tracked 40 top speed matches the official 40 time and repeats almost perfectly. But within a position, official 10-yard splits differ by only a few hundredths of a second, less than one 0.1 s tracking frame, so short-area quickness is below what 10 Hz tracking can resolve."""),
+        code("print(analysis.forty_validity(con))\nanalysis.within_position_split_sd(con)"),
+        code("""scan = analysis.reliability_scan(con)
+display(scan.round(2))
+figures.fig5_reliability(con)
+display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig5_reliability.png")))"""),
+        md("*Note on WR gauntlet peak braking:* its 0.57 reflects each receiver's habitual turn angle at the end of the drill; comparing receivers at equal turn angles it falls to about 0.2 (notebook 02 in the repository)."),
+
+        md("## 3 · Sprint speed vs. gauntlet speed → in-game top speed (pre-registered S0, S1)"),
+        code("""display(analysis.speed_translation(con))
+figures.fig2_speed(con)
+display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig2_speed_translation.png")))"""),
+
+        md("## 4 · Rookie separation: how much belongs to the receiver"),
+        code("analysis.separation_player_share(con)"),
+
+        md("## 5 · Pass rush: stopwatch, tracked burst and in-game get-off (pre-registered D0–D2)"),
+        code("""rushers = analysis.rusher_table(con)
+analysis.pass_rush(con, rushers)"""),
+
+        md("""## 6 · Scouts vs. sensors (pre-registered K1–K3, V1, G1–G3)
+
+Pre-draft scouting reports (Pro Football Network) were coded into movement traits with polarity +1 / 0 / −1, blind to all player data, with an independent second coder passing a ≥ 70% agreement gate before each test. Only the codes are used; no report text."""),
+        code(f"""SAVED = {json.dumps(saved)}
+if HAVE_TAGS:
+    tags = scouting.load_all_tags()
+    speed_tests, pooled = analysis.scouts_speed(con, tags)
+    sep_tests = analysis.scouts_separation(con, tags)
+    getoff_tests, getoff_dist = analysis.scouts_getoff(con, tags, rushers)
+else:
+    speed_tests, pooled = pd.DataFrame(SAVED["speed_tests"]), pd.DataFrame(SAVED["pooled"])
+    sep_tests, getoff_tests = pd.DataFrame(SAVED["sep_tests"]), pd.DataFrame(SAVED["getoff_tests"])
+    getoff_dist = pd.Series(SAVED["getoff_dist"])
+    print("Scouting-tag dataset not attached: showing the saved results of the full analysis.")
+display(speed_tests); display(pooled)"""),
+        code("""st = speed_tests.set_index("test")
+figures.fig3_forest(wr=(int(st.loc["WR deep", "n"]), float(st.loc["WR deep", "r"])),
+                    db=(int(st.loc["V1", "n"]), float(st.loc["V1", "r"])))
+display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig3_scout_speed_forest.png")))
+if HAVE_TAGS:
+    figures.fig4_scout_vs_stopwatch(con)
+    display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig4_scout_vs_stopwatch.png")))"""),
+        md("**Separation (WR):** neither scouts' agility judgments nor any tagged trait predicts rookie separation."),
+        code("sep_tests"),
+        md("**Pass-rush get-off (DL):** scouts praise nearly every rusher's first step, so their grade can't separate players."),
+        code("display(getoff_tests)\nprint('distribution of scout get-off scores:', getoff_dist.to_dict())"),
+    ]
+    nb = nbf.v4.new_notebook(cells=cells)
+    nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
+    out = ROOT / "kaggle" / "what_the_sensors_cant_see.ipynb"
+    nbf.write(nb, out)
+    return out
+
+
+def save_scouting_results() -> Path:
+    """Compute the scouting results with the full local tag data and save aggregates only."""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    import analysis
+    import data
+    import scouting
+    con = data.connect()
+    tags = scouting.load_all_tags()
+    rushers = analysis.rusher_table(con)
+    speed, pooled = analysis.scouts_speed(con, tags)
+    sep = analysis.scouts_separation(con, tags)
+    getoff, dist = analysis.scouts_getoff(con, tags, rushers)
+    res = {"speed_tests": speed.to_dict("records"), "pooled": pooled.to_dict("records"),
+           "sep_tests": sep.to_dict("records"), "getoff_tests": getoff.to_dict("records"),
+           "getoff_dist": {str(k): int(v) for k, v in dist.items()}}
+    out = ROOT / "kaggle" / "scouting_results.json"
+    out.write_text(json.dumps(res, indent=1), encoding="utf-8")
+    return out
+
+
+if __name__ == "__main__":
+    import sys
+    if "--save-results" in sys.argv or not (ROOT / "kaggle" / "scouting_results.json").exists():
+        print(save_scouting_results())
+    print(build())

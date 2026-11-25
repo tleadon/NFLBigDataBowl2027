@@ -40,7 +40,7 @@ Tracked top speed in the 40 is essentially perfect. A player's two runs agree at
 
 Scouts see speed too. Their speed language agrees with the sensors at r = 0.52 (95% CI 0.35 to 0.67).
 
-But "football speed" from the sensors doesn't hold up. Gauntlet top speed, speed while catching, repeats moderately for each player, yet it's unrelated to 40 speed (r = 0.02), to size, and to jumps. It adds nothing to the 40 for predicting game speed (partial r = 0.15, CI −0.13 to 0.42). Reports from the Combine suggest why: many receivers deliberately slow down in the gauntlet to secure catches. Nacua's 98th-percentile gauntlet speed was a catching style, not an athletic trait.
+But "football speed" from the sensors doesn't hold up. Gauntlet top speed, speed while catching, repeats moderately for each player, yet it's unrelated to 40 speed (r = 0.01), to size, and to jumps. It adds nothing to the 40 for predicting game speed (partial r = 0.15, CI −0.13 to 0.42). Reports from the Combine suggest why: many receivers deliberately slow down in the gauntlet to secure catches. Nacua's 98th-percentile gauntlet speed was a catching style, not an athletic trait.
 
 ![Two scatter plots: tracked 40 top speed vs in-game top speed (r = 0.57); gauntlet top speed vs in-game top speed (r = 0.09)](../outputs/figures/writeup/fig2_speed_translation.png)
 
@@ -81,7 +81,7 @@ Scouts write about agility constantly, and their two coders agree on it. So agil
 
 ![Heatmap of repeat reliability for each drill and tracked measure; only top speed is consistently reliable](../outputs/figures/writeup/fig5_reliability.png)
 
-**Rookie separation is a blind spot for everyone.** After accounting for route, depth and coverage, only about 1.5% of the play-to-play variation in separation belongs to the receiver. Neither tracked measures nor any scouting trait predicted it: scouts' agility judgments came in at partial r = 0.08 (CI −0.15 to 0.30), and none of seven tagged traits cleared zero. For rookies, getting open appears to be mostly about role, scheme and quarterback, not a pre-draft trait.
+**Rookie separation is a blind spot for everyone.** After accounting for route, depth and coverage, only about 1% of the play-to-play variation in separation belongs to the receiver. Over a season, though, that adds up: a receiver's average separation is quite stable (reliability 0.8). There is a real player trait here. No pre-draft measure captures it. Neither tracked measures nor any scouting trait predicted it: scouts' agility judgments came in at partial r = 0.08 (CI −0.15 to 0.30), and none of seven tagged traits cleared zero. For rookies, getting open appears to be mostly about role, scheme and quarterback, not a pre-draft trait.
 
 **Pass-rush get-off is a blind spot too.** In games it's measured almost perfectly (reliability 0.96), and it matters: faster get-off goes with more pressure (r = −0.36). But the Combine barely anticipates it. The official 10-yard split relates only modestly (r = 0.36), tracked burst adds nothing beyond it, and scouts' get-off grades don't relate at all (r = −0.04, CI −0.34 to 0.31, n = 41). The reason is telling: scouts praise nearly every rusher's first step. Of 57 reports that discuss it, only 3 are critical, so the grade can't separate players.
 
