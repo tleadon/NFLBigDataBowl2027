@@ -23,9 +23,9 @@ We combined three sources for the 2023–2025 rookie classes:
 
 - **Sensors:** the competition's Combine tracking (40-yard dash, gauntlet, position drills).
 - **Games:** the competition's regular-season tracking and per-play results.
-- **Scouts:** pre-draft reports from Pro Football Network for 147 receivers and defensive backs.
+- **Scouts:** pre-draft reports from Pro Football Network for 218 receivers, defensive backs and pass rushers.
 
-Each movement statement in a report was coded with a fixed codebook (*top speed*, *burst*, *agility*, *route sharpness*…) as positive, negative or mixed. For example, *"lacks the elite second gear"* is top speed, negative. A second coder independently re-tagged random reports. Agreement on the key traits had to reach 70% before any test could run. Receivers passed at 78–88%. Defensive backs failed the first time (44%), so we tightened the speed rules, re-tagged, and passed on a fresh sample (75%).
+Each movement statement in a report was coded with a fixed codebook (*top speed*, *burst*, *agility*, *route sharpness*…) as positive, negative or mixed. For example, *"lacks the elite second gear"* is top speed, negative. A second coder independently re-tagged random reports. Agreement on the key traits had to reach 70% before any test could run. Receivers passed at 78–88%, and pass rushers at 100%. Defensive backs failed the first time (44%), so we tightened the speed rules, re-tagged, and passed on a fresh sample (75%).
 
 Three rules kept us honest:
 
@@ -82,6 +82,8 @@ Scouts write about agility constantly, and their two coders agree on it. So agil
 
 **Rookie separation is a blind spot for everyone.** After accounting for route, depth and coverage, only about 1.5% of the play-to-play variation in separation belongs to the receiver. Neither tracked measures nor any scouting trait predicted it: scouts' agility judgments came in at partial r = 0.08 (CI −0.15 to 0.30), and none of seven tagged traits cleared zero. For rookies, getting open appears to be mostly about role, scheme and quarterback, not a pre-draft trait.
 
+**Pass-rush get-off is a blind spot too.** In games it's measured almost perfectly (reliability 0.96), and it matters: faster get-off goes with more pressure (r = −0.36). But the Combine barely anticipates it. The official 10-yard split relates only modestly (r = 0.36), tracked burst adds nothing beyond it, and scouts' get-off grades don't relate at all (r = −0.04, CI −0.34 to 0.31, n = 41). The reason is telling: scouts praise nearly every rusher's first step. Of 57 reports that discuss it, only 3 are critical, so the grade can't separate players.
+
 ## 7. A trust guide
 
 | Trait | Trust the sensors | Trust the scouts | Notes |
@@ -90,7 +92,7 @@ Scouts write about agility constantly, and their two coders agree on it. So agil
 | **Game speed beyond the 40** | ❌ Drill speed adds nothing | ⚠️ Modest signal | Don't discard a scout's speed note just because the 40 disagrees |
 | **Agility / change of direction** | ❌ Below 10 Hz resolution | ❓ The only source, untested against outcomes | Don't build a tracked agility score from 10 Hz drills |
 | **Rookie separation** | ❌ | ❌ | Neither predicts it; judge it on NFL tape |
-| **Pass-rush get-off** (linemen) | ⚠️ Official 10-yd split modestly; tracked burst adds nothing | [TODO: untested] | In-game get-off itself predicts pressure (r = −0.36) |
+| **Pass-rush get-off** (linemen) | ⚠️ Official 10-yd split modestly; tracked burst adds nothing | ❌ Grades almost all positive; no signal | Judge it on NFL tape: in-game get-off is reliable and predicts pressure |
 
 [TABLE 1: the trust guide above.]
 
@@ -122,7 +124,7 @@ OPEN ITEMS FOR v2
 - [ ] FIG 2 exists (outputs/figures/03_speed_translation.png); FIG 5 exists (02_drill_reliability.png, polish labels); FIG 1 animation exists (re-export at writeup size).
 - [ ] Build FIG 3 (forest plot) and FIG 4 (12 disagreements chart).
 - [x] Disagreement count checked: NOT robust (2/2/2 at 70/30), so moved to the appendix; the body keeps the two examples only.
-- [ ] Decide: tag DL reports to fill the get-off row of the trust guide, or mark it "not tested".
+- [x] DL reports tagged (Amendment 5, notebook 07): null; trust-guide row and section 6 updated.
 - [ ] Verify Nacua's rookie receiving-yards record (1,486 in 2023) and the NGS gauntlet claim (20.06 mph, fastest WR 2023) against a source; cite both.
 - [ ] Re-check every number against notebooks before v2.
 -->
