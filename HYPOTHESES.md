@@ -261,3 +261,46 @@ Under the revised rules, `top_speed` was re-tagged for all 69 found DB reports (
 | Exploratory (listed above) | pooled WR (deep routes, n = 51) + DB (n = 35): r = 0.26 [0.04, 0.45], p = 0.02, Q = 0.00 | Suggestive |
 
 **Interpretation:** the confirmatory DB tests don't pass on their own (small n, measure reliability 0.63). Two independent position groups give the same estimate, and the exploratory pooled analysis clears zero. Scouts' speed judgments carry a small amount of game-speed information beyond the stopwatch: **suggestive, not confirmed.** The "negative notes carry the signal" asymmetry isn't supported for DBs: positive-note DBs run +0.13 mph and negative-note DBs −0.22 mph vs. their 40-based prediction.
+
+### Amendment 5 — Nov 25, 2026: scouts vs sensors for pass rushers (get-off)
+
+**Status: FINAL. Committed before any DL scouting report was tagged or joined to data.**
+
+**Why.** It fills the pass-rush row of the writeup's trust guide. For pass rushers we already know (Amendment 2, notebook 04):
+
+- In-game get-off is highly reliable (split-half 0.96).
+- In-game get-off predicts pressure rate (r = −0.36, exploratory).
+- The official 10-yd split relates to alignment-adjusted get-off modestly (r = 0.36).
+- Tracked burst adds nothing beyond the 10-yd split.
+
+The open question: do scouts see get-off beyond the stopwatch?
+
+**Sample.** `players.nfl_position` in DE, DT, NT, OLB (as in Amendment 2), ≥ 100 regular-season snaps with `player_get_off`.
+
+**Data.** Pro Football Network pre-draft reports, same procedure as Amendments 3–4: tagging blind to all player data, one rater per player, tags and ≤ 10-word evidence only. DL codebook:
+
+- `get_off`: first step, explosiveness off the snap, snap anticipation/timing, "slow off the ball", "late off the snap"
+- `bend`: flexibility around the edge, ankle flexion, dipping/flattening to the QB, "stiff around the corner"
+- `pursuit_speed`: range, chase speed, closing speed to the ball carrier or QB, long speed
+- `hand_use`: hand technique, counters, swipes, rip/swim, "no plan as a rusher"
+- `play_strength`: power, bull rush, anchoring against the run, shedding blocks
+
+Only `get_off` is used in the primary hypotheses.
+
+**Frozen measures:**
+
+- *Scout get-off score:* mean polarity of `get_off` tags.
+- *In-game get-off, primary:* player median of `player_get_off`, alignment-adjusted per snap (subtract the league median for that snap's `lined_up_position`) before taking the median.
+  - Amendment 2 showed the per-snap adjustment captures alignment better than listed position (0.36 vs 0.23 for the stopwatch link). This choice is about measuring get-off, not about scouts, and is fixed before any scouting data is seen.
+  - Robustness: listed-position adjustment.
+- *Pressure rate:* as Amendment 2 (pass plays; pressure = `time_to_pressure`, `time_to_qb_hurry` or `sack`), beta-binomial shrunk.
+
+**Primary hypotheses (DL):**
+
+- **G1 — Anchor.** The scout get-off score correlates with in-game get-off (better scout grade ↔ faster get-off, so negative r with get-off time).
+- **G2 — Beyond the stopwatch.** The scout get-off score predicts in-game get-off beyond the official 10-yd split and weight (partial r, CI excluding 0).
+- **G3 — Outcome.** The scout get-off score predicts pressure rate beyond log draft pick (UDFA = 260 + indicator), weight and the official 10-yd split.
+
+**Statistics.** Players resampled, 5,000 bootstrap draws, 95% CIs; Spearman as robustness. Expected n ≈ 35–50, so only |r| ≳ 0.35–0.4 is reliably detectable; we report intervals. If fewer than 25 players have both a `get_off` tag and the game measure, report as underpowered rather than as a test.
+
+**Tagging gate.** An independent second coder tags 10 random DL reports. Sign agreement on `get_off` must be ≥ 70% before testing, with the same revise-and-retag procedure as Amendment 4 if it fails.
