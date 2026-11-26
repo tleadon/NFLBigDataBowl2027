@@ -78,6 +78,7 @@ Limits: ≤ 2,000 words, < 10 figures/tables.
 - **Do not make `titolee/what-the-sensors-can-t-see` public.** Its version 1 (private test, Nov 25) wrote converted competition data to `/kaggle/working`, and old versions stay in a notebook's history. Instead, push a **fresh notebook with a new slug**, built from the final `kaggle/build_notebook.py`, and attach that one to the Writeup.
 - Before publishing, check its "Output check" cell: the output folder must contain figures only.
 - Attach the scouting-tag dataset if the host approves (thread 761886); otherwise the notebook shows saved results.
+- **Cutoff Dec 14 (decided Nov 26):** if the host hasn't approved publishing the tags by then, submit with the fallback (saved aggregate results). Don't publish the tags without permission.
 
 ## Setup
 
