@@ -391,3 +391,22 @@ For T3:
 **Expectations (not tests):** a substantial team share for separation, from quarterback and scheme. Small team shares for top speed and get-off.
 
 **Status:** exploratory. These are new analyses requested after the confirmatory tests. They can qualify the existing results, but they don't create new confirmatory claims.
+
+#### Amendment 6 deviation — Dec 3, 2026 (logged before the replacement was run)
+
+**The pre-registered CI method failed, and so did one implementation step.**
+
+- **Cluster bootstrap over team-seasons (200 draws).** It gave unusable intervals:
+  - T1: team share 0.17, CI [0.01, 0.98].
+  - T2: team share 0.32, CI [0.05, 0.31], which excludes its own point estimate.
+  
+  The cause: resampling a team-season copies its players' plays, and a crossed model reads the copies as perfectly consistent player behavior. So the bootstrap distribution is biased and unstable. This is a known problem for bootstrapping crossed random-effects designs.
+- **The first T3 run was invalid.** The team-season BLUP labels were parsed with a trailing `]`, so every player's team context was 0 and the "unchanged" results meant nothing. That run is discarded.
+
+**Replacement (fixed now, before running):**
+- **CIs for T1/T2:** a parametric bootstrap from the fitted model, 1,000 draws.
+  - Simulate cell means for the real design: player-team-season cells, with the observed play counts and the fitted player, team-season and residual variances.
+  - Refit each draw and report the percentile 95% CI of the team share.
+  - Fitting uses REML on player-team-season cell means, with the residual variance fixed at the pooled within-cell estimate. That model must reproduce the MixedLM point estimates; if it differs by more than 0.02 in team share, we report MixedLM and say so.
+- **T3:** re-run with the parsing fixed. Everything else is as pre-registered.
+- **Decision rules:** unchanged.
