@@ -344,3 +344,50 @@ These were requested by an internal review of draft v2. They were run after all 
 - **In-season reliability by Spearman–Brown, from per-snap ICCs:**
   - Alignment-adjusted get-off: ICC 0.049 per pass-rush snap, so about 45 snaps for 0.7 and about 80 for 0.8.
   - Separation residual: ICC 0.0113 per route, so about 200 routes for 0.7 and about 350 for 0.8.
+
+---
+
+## Amendment 6 — Team context (Dec 3, 2026)
+
+**Status: FINAL. Committed before any team-season analysis was run.** No team-level quantity has been computed or looked at. The sample counts below are the only team-level numbers seen.
+
+**Why.** The writeup says a receiver's separation average is stable (reliability 0.8), "though part of that may be team and quarterback, which we didn't control." The user asked what changes if we account for the team and coaches a player lands with. The data has each play's `team_abbr` and `season`, but no coach or quarterback identifier for most plays. So the unit is the **team-season**: coaching staff, quarterback and scheme together. We can't separate the coach from the quarterback or the scheme.
+
+**Identification.** Teammates make it possible to separate the player from the team.
+- WR: 71 receivers with ≥ 30 separation routes in some team-season. 37 team-seasons have two or more of them, and 5 receivers changed teams.
+- DL: 84 rushers with ≥ 30 get-off snaps in some team-season. 40 team-seasons have two or more of them, and 7 rushers changed teams.
+
+### Questions and method
+
+**T1 — Separation: player or team-season?**
+- *Data:* per-route context residuals, defined exactly as in `separation_player_share` (separation regressed on route, pass length and man/zone). WRs only, player-team-seasons with ≥ 30 routes.
+- *Model:* crossed random effects, residual ~ (1 | player) + (1 | team-season), fitted by REML (statsmodels MixedLM with variance components).
+- *Primary quantity:* team share = var(team-season) / (var(team-season) + var(player)). This is the part of the stable, non-noise separation level that belongs to where the receiver plays.
+- *Uncertainty:* cluster bootstrap resampling team-seasons, 200 draws, percentile 95% CI.
+- *Also reported:* the reliability of a receiver's season average once team-season is removed, using the player variance alone and the same mean route count as before.
+
+**T2 — Get-off: player or team-season?** Same model and quantities, applied to per-snap alignment-adjusted get-off, which is `player_get_off` minus the league median for that snap's `lined_up_position`, as in `rusher_table`. Positions DE/DT/NT/OLB, player-team-seasons with ≥ 30 snaps.
+
+**T3 — Robustness of the scouting and stopwatch results to team context.** For each outcome we take the team-season effects (BLUPs) from a crossed model. A player's *team context* is the mean of his team-season effects, weighted by his plays. Each test is then re-run with team context as an extra control:
+- WR deep speed: per-play top speed on GO/POST/CORNER/WHEEL routes, with its own crossed model. Re-run the WR deep-route partial r.
+- DB deep speed: per-play top speed in coverage on throws ≥ 15 yards, with its own crossed model. Re-run V1.
+- Re-pool WR deep + DB.
+- Separation: re-run K3, using team context from the T1 model.
+- Get-off: re-run G1 and D0 (robustness version), using team context from the T2 model.
+
+All controls and samples are otherwise unchanged. CIs use the same 5,000-draw player bootstrap.
+
+### What each outcome changes in the writeup (decided now)
+
+For T1 and T2:
+- **"Mostly team":** team share ≥ 0.5 and CI lower bound ≥ 0.25. We say the in-game level mostly reflects where the player landed. The trust guide says to judge it against teammates.
+- **"Mostly player":** team share ≤ 0.25 and CI upper bound < 0.5. We drop the team/QB caveat and say the level is the player's own.
+- **Anything else:** we say both contribute and the data can't apportion them precisely, and give the estimate.
+
+For T3:
+- If any r moves by more than 0.10 with team context, the writeup reports the team-adjusted value next to the original.
+- Otherwise the writeup adds one sentence: the results are unchanged with team-season context.
+
+**Expectations (not tests):** a substantial team share for separation, from quarterback and scheme. Small team shares for top speed and get-off.
+
+**Status:** exploratory. These are new analyses requested after the confirmatory tests. They can qualify the existing results, but they don't create new confirmatory claims.
