@@ -120,9 +120,7 @@ else:
     getoff_dist = pd.Series(SAVED["getoff_dist"])
     print("Scouting-tag dataset not attached: showing the saved results of the full analysis.")
 display(speed_tests); display(pooled)"""),
-        code("""st = speed_tests.set_index("test")
-figures.fig3_forest(wr=(int(st.loc["WR deep", "n"]), float(st.loc["WR deep", "r"])),
-                    db=(int(st.loc["V1", "n"]), float(st.loc["V1", "r"])))
+        code("""figures.fig3_forest(speed_tests, pooled)
 display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig3_scout_speed_forest.png")))
 if HAVE_TAGS:
     figures.fig4_scout_vs_stopwatch(con)

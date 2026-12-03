@@ -326,3 +326,21 @@ DL reports found for 71 of 118 rushers (2023: 37, 2024: 21, 2025: 13); 57 have a
 #### Correction — Nov 25, 2026 (separation player share)
 
 Notebooks 03 and 05 described separation as "~1.5% player-attributable per route", from a mixed model that hits a zero-variance boundary on some samples (on the full WR sample it returns 0%). A stable one-way random-effects ANOVA estimator on the context residuals gives **1.1% per route** (identical across the all-WR, ≥ 50-route and notebook-03 samples), with a player's season average still **reliable at 0.81–0.84**. No hypothesis or verdict changes. The writeup uses the ANOVA figures (`src/analysis.py::separation_player_share`).
+
+#### Writeup v3 additions — Dec 3, 2026 (descriptive and exploratory; no verdict changes)
+
+These were requested by an internal review of draft v2. They were run after all confirmatory tests, so none of them is pre-registered.
+
+- **Coder agreement as Cohen's κ** (sign of per-player trait score, players tagged by both coders, 10 reports per group):
+  - WR: `top_speed` 0.64, `cod_agility` 0.71, `route_sharpness` 0.61.
+  - DB re-tag: `top_speed` 0.57.
+  - DL: `get_off` 1.00 (8 of 8).
+- **Draft-slot robustness for scout speed → deep game speed | 40** (adding log pick and UDFA):
+  - WR deep 0.23, n = 51.
+  - DB 0.37, n = 35.
+  - Pooled 0.29, 95% CI [0.07, 0.48].
+  - Unchanged in direction and size. Exploratory.
+- **Effect size in mph:** on deep plays, game speed minus the 40's prediction averages about 0.3 mph higher for players scouts called fast than for those they called slow (WR 0.28, DB 0.35).
+- **In-season reliability by Spearman–Brown, from per-snap ICCs:**
+  - Alignment-adjusted get-off: ICC 0.049 per pass-rush snap, so about 45 snaps for 0.7 and about 80 for 0.8.
+  - Separation residual: ICC 0.0113 per route, so about 200 routes for 0.7 and about 350 for 0.8.

@@ -80,45 +80,49 @@ def fig2_speed(con):
             _label(ax, float(p[col].iloc[0] * ms.MPH), float(p.game_top.iloc[0] * ms.MPH), "Puka Nacua", dx=-8, dy=-14, ha="right")
     axes[0].set_ylabel("In-game top speed (mph)")
     _headline(fig, "Sprint speed carries into NFL games. Gauntlet speed doesn't.",
-              f"Rookie wide receivers (n = {len(d)}). In-game top speed = mean of each player's fastest third of routes.")
+              f"Wide receivers, 2023–25 draft classes (n = {len(d)}). In-game top speed = mean of each player's fastest third of routes.")
     _save(fig, "fig2_speed_translation")
 
 
-def fig3_forest(wr=(51, 0.26), db=(35, 0.26)):
-    """Scout speed judgment → game speed beyond the 40: WR, DB, pooled (notebook 06).
-    Pass (n, r) for each group to draw from freshly computed results."""
-    rows = [("Wide receivers", "deep routes", wr[0], wr[1]), ("Defensive backs", "deep throws · replication", db[0], db[1])]
-    est = []
-    for name, sub, n, r in rows:
-        se = 1 / np.sqrt(n - 4)
-        est.append((name, sub, n, r, np.tanh(np.arctanh(r) - 1.96 * se), np.tanh(np.arctanh(r) + 1.96 * se), 1 / se ** 2))
-    z = np.average([np.arctanh(e[3]) for e in est], weights=[e[6] for e in est])
-    se = 1 / np.sqrt(sum(e[6] for e in est))
-    pooled = ("Both groups combined", "fixed-effect pooling", 86, np.tanh(z), np.tanh(z - 1.96 * se), np.tanh(z + 1.96 * se))
+def fig3_forest(tests=None, pooled=None):
+    """Scout speed judgment -> game speed beyond the 40 (notebooks 05-06), every estimate with its
+    pre-registration status. `tests` / `pooled` are analysis.scouts_speed() outputs (bootstrap CIs for the
+    single groups, Fisher-z for the pooled row); by default they're read from kaggle/scouting_results.json."""
+    if tests is None:
+        import json
+        saved = json.loads((data.ROOT / "kaggle" / "scouting_results.json").read_text(encoding="utf-8"))
+        tests, pooled = pd.DataFrame(saved["speed_tests"]), pd.DataFrame(saved["pooled"])
+    t = tests.set_index("test")
+    pl = pooled.iloc[0]
+    rows = [("Wide receivers", "all routes · pre-registered", t.loc["K2"], True),
+            ("Wide receivers", "deep routes · exploratory", t.loc["WR deep"], False),
+            ("Defensive backs", "deep throws · pre-registered", t.loc["V1"], True),
+            ("WR deep + DB combined", "fixed-effect pooling · exploratory", pl, None)]
 
-    fig, ax = plt.subplots(figsize=(9, 3.3))
-    fig.subplots_adjust(top=0.72, left=0.34, right=0.80)
+    fig, ax = plt.subplots(figsize=(9, 4.1))
+    fig.subplots_adjust(top=0.76, left=0.36, right=0.80)
     ax.axvline(0, color=INK2, lw=1, zorder=1)
-    ys = [2, 1, 0]
-    for y, e in zip(ys, est + [pooled]):
-        name, sub, n, r, lo, hi = e[:6]
-        pooled_row = y == 0
-        ax.plot([lo, hi], [y, y], color=INK if pooled_row else BLUE, lw=2.2, solid_capstyle="round", zorder=2)
+    for y, (name, sub, e, prereg) in zip([3, 2, 1, 0], rows):
+        n, r, lo, hi = int(e["n"]), float(e["r"]), float(e["ci_low"]), float(e["ci_high"])
+        pooled_row = prereg is None
+        color = INK if pooled_row else BLUE
+        ax.plot([lo, hi], [y, y], color=color, lw=2.2, solid_capstyle="round", zorder=2)
         ax.scatter([r], [y], s=110 if pooled_row else 70, marker="D" if pooled_row else "o",
-                   color=INK if pooled_row else BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=3)
-        ax.text(-0.78, y + 0.08, name, fontsize=10, color=INK, ha="left", va="bottom", weight="bold" if pooled_row else "normal",
-                transform=ax.transData, clip_on=False)
-        ax.text(-0.78, y - 0.08, f"{sub} · n = {n}", fontsize=8.5, color=INK2, ha="left", va="top", clip_on=False)
+                   color=color if (pooled_row or prereg) else SURFACE, edgecolor=color if not prereg else SURFACE,
+                   linewidth=1.8, zorder=3)
+        ax.text(-0.85, y + 0.08, name, fontsize=10, color=INK, ha="left", va="bottom", weight="bold" if pooled_row else "normal",
+                clip_on=False)
+        ax.text(-0.85, y - 0.08, f"{sub} · n = {n}", fontsize=8.5, color=INK2, ha="left", va="top", clip_on=False)
         ax.text(0.98, y, f"r = {r:.2f}  [{lo:.2f}, {hi:.2f}]", fontsize=9.5, color=INK, ha="left", va="center",
                 transform=ax.get_yaxis_transform(), clip_on=False)
-    ax.set_ylim(-0.6, 2.6)
-    ax.set_xlim(-0.3, 0.65)
+    ax.set_ylim(-0.6, 3.6)
+    ax.set_xlim(-0.3, 0.7)
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Partial correlation with in-game top speed, holding tracked 40 speed fixed (95% CI)")
-    _headline(fig, "Scouts' speed notes carry a little information the 40 doesn't",
-              "Two independent position groups give the same estimate; together they exclude zero. Suggestive, not proven.")
+    _headline(fig, "Scouts' speed notes may carry a little information the 40 doesn't",
+              "Filled: pre-registered test (neither passed). Hollow: chosen after looking at receivers. Suggestive, not proven.")
     _save(fig, "fig3_scout_speed_forest")
 
 
@@ -140,29 +144,30 @@ def fig4_scout_vs_stopwatch(con):
     fig.subplots_adjust(top=0.80)
     ax.axhline(0, color=INK2, lw=1, zorder=1)
     rng = np.random.default_rng(4)
+    d["xpos"] = np.nan
     for gi, (g, color, label) in enumerate([("WR", BLUE, "Wide receivers"), ("DB", ORANGE, "Defensive backs")]):
         for i, v in enumerate(order):
             t = d[(d.group == g) & (d.verdict == v)]
             x = i + (gi - 0.5) * 0.28 + rng.uniform(-0.07, 0.07, len(t))
+            d.loc[t.index, "xpos"] = x
             ax.scatter(x, t.resid_mph, s=34, color=color, edgecolor=SURFACE, linewidth=1.2, zorder=3,
                        label=label if i == 0 else None)
             if len(t):
                 m = t.resid_mph.mean()
                 ax.plot([i + (gi - 0.5) * 0.28 - 0.11, i + (gi - 0.5) * 0.28 + 0.11], [m, m], color=INK, lw=2.2, zorder=4)
-    for name, dx, ha in [("Andrei Iosivas", 10, "left"), ("Terrion Arnold", 10, "left")]:
+    for name, dx, dy, ha in [("Andrei Iosivas", -14, -26, "right"), ("Terrion Arnold", 12, 6, "left")]:
         p = d[d.display_name == name]
         if len(p):
-            i = order.index(p.verdict.iloc[0]) + ((0 if p.group.iloc[0] == "WR" else 1) - 0.5) * 0.28
-            _label(ax, i, float(p.resid_mph.iloc[0]), name, dx=dx, dy=0, ha=ha)
+            _label(ax, float(p.xpos.iloc[0]), float(p.resid_mph.iloc[0]), name, dx=dx, dy=dy, ha=ha)
     counts = d.groupby("verdict").size()
     ax.set_xticks(range(3), [f"{v}\n(n = {counts.get(v, 0)})" for v in order])
     ax.set_xlim(-0.6, 2.6)
-    ax.set_ylabel("Game top speed vs. 40-based prediction (mph)")
+    ax.set_ylabel("Game top speed minus the 40's prediction (mph)")
     ax.grid(axis="x", visible=False)
     ax.legend(loc="lower right", frameon=False, fontsize=9)
     ax.text(2.55, ax.get_ylim()[1] * 0.92, "faster than his 40 predicts ↑", fontsize=8.5, color=MUTED, ha="right")
-    _headline(fig, "Scouts' speed calls line up, modestly, with game speed the 40 doesn't explain",
-              "Deep plays only (WR vertical routes; DB coverage on throws ≥ 15 yd). Black bars = group means.")
+    _headline(fig, "Beyond their 40 times, scouts' 'fast' players outrun their 'slow' ones by ~0.3 mph on deep plays",
+              "Speed beyond what each player's 40 predicts. WR vertical routes; DB coverage on throws ≥ 15 yd. Black bars = group means.")
     _save(fig, "fig4_scout_vs_stopwatch")
     return d
 
@@ -216,7 +221,10 @@ def fig5_reliability(con):
         for j in range(vals.shape[1]):
             v = vals[i, j]
             star = "*" if (scan.index[i] == "WR gauntlet" and M[j] == "Peak braking") else ""
-            ax.text(j, i, f"{v:.2f}{star}", ha="center", va="center", fontsize=9, color="white" if v > 0.6 else INK)
+            ax.text(j, i, f"{v:.2f}{star}", ha="center", va="center", fontsize=9, color="white" if v > 0.6 else INK,
+                    weight="bold" if v >= 0.7 else "normal")
+            if v >= 0.7:
+                ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, edgecolor=INK, lw=1.6))
     ax.set_xticks(range(len(M)), [m.replace(" ", "\n", 1) for m in M], fontsize=9, color=INK)
     ax.set_yticks(range(len(scan)), [f"{d}  (n = {n})" for d, n in zip(scan.index, scan.n)], fontsize=9, color=INK)
     ax.xaxis.tick_top()
@@ -225,7 +233,7 @@ def fig5_reliability(con):
         s.set_visible(False)
     _headline(fig, "What 10 Hz Combine tracking can measure: top speed, not much else",
               "Correlation between a player's 1st and 2nd attempt of the same drill, same Combine year. "
-              "≥ 0.7 good · < 0.5 mostly noise.")
+              "Outlined: ≥ 0.7, good enough to rank players · < 0.5: mostly noise.")
     fig.text(0.012, 0.005, "* Reflects each receiver's habitual turn angle at the end of the drill; at equal angles it falls to ~0.2.",
              fontsize=8.5, color=INK2, va="bottom")
     _save(fig, "fig5_reliability")
