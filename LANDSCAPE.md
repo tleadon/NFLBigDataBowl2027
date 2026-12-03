@@ -2,6 +2,13 @@
 
 What other competitors are doing and what the hosts have clarified. Checked Oct 8, 2026 (two days after launch). Recheck every week or two: novelty is scored, so we need to know what's already public.
 
+## Update 2026-12-03
+
+- **Host approved publishing our scouting-tag dataset.** Tom Bliss (Competition Host) answered our three questions in [761886](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/761886) (about Nov 27): "Everything you said is fine to do." That covers a public codes-only dataset keyed by `nfl_id`.
+- **Still no overlap with the core idea.** There are 847 public notebooks (191 run since Nov 24). Five new titles mention scouting or "tape" ("The Tape Clock", "Check the Tape", "Tape Exchange Rate", "Combine Tracking: Rookie Scouting Evidence", "What a Fast Forty Tells a Scout"). All five use only the competition data as input, with no external dataset.
+- There is still no Kaggle dataset of scouting reports or draft profiles. Searched: "scouting report", "draft profile", "nfl draft scouting", "pro football network", "prospect report".
+- Nine notebooks are labelled as writeup companions or submissions.
+
 ## Update 2026-11-24
 
 Checked manually: the scheduled task's Nov 17 and Nov 23 runs stopped at tool-permission prompts. Current direction checked against: scouts' pre-draft notes vs. sensor and game speed (Amendments 3–4, `OUTLINE.md`).

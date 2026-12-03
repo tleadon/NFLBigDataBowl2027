@@ -79,6 +79,7 @@ Limits: ≤ 2,000 words, < 10 figures/tables.
 - Before publishing, check its "Output check" cell: the output folder must contain figures only.
 - Attach the scouting-tag dataset if the host approves (thread 761886); otherwise the notebook shows saved results.
 - **Cutoff Dec 14 (decided Nov 26):** if the host hasn't approved publishing the tags by then, submit with the fallback (saved aggregate results). Don't publish the tags without permission.
+- **Host approved (found Dec 3):** Tom Bliss replied in 761886: "Everything you said is fine to do." Next: publish `data/external/kaggle_dataset/scout_tags.csv` as a public Kaggle dataset (codes only, keyed by `nfl_id`), once the user OKs it, and attach it to the fresh public notebook.
 
 ## Setup
 
