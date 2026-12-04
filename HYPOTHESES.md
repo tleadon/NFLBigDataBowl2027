@@ -410,3 +410,31 @@ For T3:
   - Fitting uses REML on player-team-season cell means, with the residual variance fixed at the pooled within-cell estimate. That model must reproduce the MixedLM point estimates; if it differs by more than 0.02 in team share, we report MixedLM and say so.
 - **T3:** re-run with the parsing fixed. Everything else is as pre-registered.
 - **Decision rules:** unchanged.
+
+#### Amendment 6 results — Dec 4, 2026 (`src/team_context.py`)
+
+The parametric bootstrap used 1,000 draws. The cell-means REML reproduces the MixedLM team shares to within 0.001 (0.166 vs 0.166; 0.324 vs 0.324).
+
+| | Result | Verdict (pre-registered rule) |
+|---|---|---|
+| T1 separation | team share 0.17, 95% CI [0.03, 0.35]; 71 WRs, 77 team-seasons, 30,281 routes. Player-only reliability of a receiver's average: 0.85 | **Mostly player** |
+| T2 get-off | team share 0.32 [0.19, 0.49]; 84 rushers, 76 team-seasons, 32,892 snaps. Player-only reliability: 0.95 | **Both contribute** (neither rule met) |
+
+**T3** adds team context as an extra control and compares each r with the original:
+
+| Test | With team context | Original | Change |
+|---|---|---|---|
+| WR deep | 0.25 [−0.01, 0.49] | 0.26 | −0.01 |
+| V1 (DB) | 0.23 [−0.13, 0.54] | 0.26 | −0.03 |
+| WR deep + DB pooled | 0.24 [0.02, 0.44] | 0.26 | −0.02 |
+| K3 | 0.03 [−0.24, 0.24] | 0.08 | −0.05 |
+| G1 | −0.11 [−0.43, 0.24] | −0.04 | −0.07 |
+| D0 robustness | 0.31 [0.07, 0.54] | 0.36 | −0.05 |
+
+All changes are ≤ 0.10, so the writeup adds one sentence.
+
+**Interpretation:** a receiver's stable separation level is mostly his own. Comparing teammates and the few players who changed teams, the team-season (coaching staff, quarterback, scheme) accounts for about a sixth of it. That drops the writeup's "may be team and quarterback" caveat. About a third of a rusher's get-off level goes with his team-season, plausibly the front's alignment and snap-timing coaching, so in-season comparisons are fairer within a team.
+
+**Caveats:**
+- Route, depth and coverage were already adjusted for in the separation residual, so some scheme effect was removed before this split.
+- The team-season can't distinguish the coach from the quarterback.

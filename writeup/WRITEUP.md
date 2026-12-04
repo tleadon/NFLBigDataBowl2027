@@ -80,7 +80,7 @@ Scouts write about agility constantly, and our coders agree on it, but their agi
 ![Heatmap of repeat reliability for each drill and tracked measure; only the 40's top speed reaches 0.7](../outputs/figures/writeup/fig5_reliability.png)
 *Figure 5. Correlation between a player's first and second attempt at a drill, same Combine year. Only the 40's top speed reaches 0.7. Cut-level checks are in the companion notebook.*
 
-**Early-career separation is a blind spot for everyone.** Separation is the distance to the nearest defender when the ball is thrown. After accounting for route, depth and coverage, only about 1% of the play-to-play variation in separation belongs to the receiver. Over a season it adds up to a stable average (reliability 0.8), though part of that may be team and quarterback, which we didn't control. No pre-draft measure we tested captures it:
+**Early-career separation is a blind spot for everyone.** Separation is the distance to the nearest defender when the ball is thrown. After accounting for route, depth and coverage, only about 1% of the play-to-play variation in separation belongs to the receiver. Over a season it adds up to a stable average (reliability 0.8), and that average is mostly the receiver's own. Comparing teammates, the team-season (coaching staff, quarterback, scheme) accounts for only about a sixth of it (17%, 3 to 35%). Yet no pre-draft measure we tested captures it:
 
 - **Sensors:** no tracked measure predicted it.
 - **Scouts' agility judgments:** partial r = 0.08 (−0.15 to 0.28).
@@ -88,7 +88,7 @@ Scouts write about agility constantly, and our coders agree on it, but their agi
 
 With samples this size, we can rule out strong pre-draft predictors of separation, not weak ones.
 
-**Pass-rush get-off is a blind spot too.** In games it's measured almost perfectly (reliability 0.96), and rushers with quicker get-off times generate more pressure (r = 0.36, 0.16 to 0.55). The Combine anticipates it only partly:
+**Pass-rush get-off is a blind spot too.** In games it's measured almost perfectly (reliability 0.96), and rushers with quicker get-off times generate more pressure (r = 0.36, 0.16 to 0.55). About a third of a rusher's get-off level (32%, 19 to 49%) goes with his team-season, plausibly coaching and alignment. The Combine anticipates it only partly:
 
 - **The official 10-yard split:** r = 0.23 as pre-registered, just short of our bar. It rises to 0.36 (0.11 to 0.59) with a finer adjustment for where each rusher lines up, our pre-registered robustness check.
 - **Tracked burst** added nothing detectable beyond the split (partial r = 0.04).
@@ -102,7 +102,7 @@ With samples this size, we can rule out strong pre-draft predictors of separatio
 | **Game speed beyond the 40** | ❌ No: no detectable gain | ⚠️ Maybe: suggestive, ~0.3 mph | Use a scout's speed note as a tie-breaker between similar 40 times |
 | **Agility / change of direction** | ❌ No: below 10 Hz resolution | ❓ Only source, unvalidated | Don't build a tracked agility score from 10 Hz drills |
 | **Early-career separation** | ❌ No | ❌ No | Don't project it from the Combine; measure it in-season |
-| **Pass-rush get-off** | ⚠️ Partly: 10-yd split modestly; tracked burst no gain | ❌ No: grades almost all positive | Measure it from in-game tracking: reliable and predictive of pressure |
+| **Pass-rush get-off** | ⚠️ Partly: 10-yd split modestly; tracked burst no gain | ❌ No: grades almost all positive | Measure it in-season against teammates in the same front: reliable and predictive of pressure |
 
 *Table 1. The trust guide.*
 
@@ -110,14 +110,14 @@ With samples this size, we can rule out strong pre-draft predictors of separatio
 
 1. **Draft week:** report the tracked 40 peak, and drop drill speeds from the athletic profile.
 2. **Draft week:** when two prospects' 40s are close, let the scout's speed note break the tie. A note that contradicts the 40 is a reason to re-watch deep reps, not a red flag on its own.
-3. **In season:** switch to NFL tracking as soon as the snaps arrive. A rusher's get-off is reliable (0.8) after about 80 snaps, two or three games for a starter; a receiver's separation reaches 0.7 after about 200 routes, roughly six games. From then on, week-to-week numbers beat any pre-draft evaluation.
+3. **In season:** switch to NFL tracking as soon as the snaps arrive. A rusher's get-off is reliable (0.8) after about 80 snaps, two or three games for a starter, and is best compared within the same front; a receiver's separation reaches 0.7 after about 200 routes, roughly six games. From then on, week-to-week numbers beat any pre-draft evaluation.
 
 ## 8. Limits
 
 - **Small samples** (31–66 players per test): only moderate-to-large effects are detectable.
 - **One scouting outlet**, several writers. Receiver results held with the main writer alone. Coverage of 2025 late-rounders is thin.
 - **Early careers only:** at most three seasons. Positions are current roster positions. Receivers are observed only on plays where they ran a route. A defensive back's deep speed also depends on whom he covers, which we couldn't control.
-- **Correlational throughout.** Draft position partly reflects scouts' views; we control for it where it matters.
+- **Correlational throughout.** Draft position partly reflects scouts' views; we control for it where it matters. Every scouting and stopwatch result also holds with team-season context controlled (no r moves by more than 0.07).
 
 ## 9. The bottom line
 
@@ -134,6 +134,7 @@ Combine tracking measures one thing well: top speed. It hasn't replaced the scou
   - Key pre-registration commits: `ce70354` (Oct 8, scouts vs. sensors), `34c89e6` (Oct 14, DB replication), `2900563` (Nov 25, pass-rush scouting).
   - Notebooks `01`–`07` hold the full analyses.
 - **Exploratory additions** (run after the confirmatory tests, logged Dec 3): Cohen's κ, the draft-slot robustness check, the 0.3 mph effect size, and the in-season snap counts (Spearman–Brown from per-snap reliability).
+- **Team-season context** (Amendment 6, pre-registered Dec 3, results Dec 4): crossed random effects (player + team-season), using teammates and the few players who changed teams. The pre-registered team-season bootstrap gave unusable intervals and was replaced by a parametric bootstrap; the deviation was logged before the replacement ran.
 - **Tests not shown in the body:**
   - DL burst from the tracked 40 vs. get-off (null).
   - WR gauntlet speed vs. separation (null).
@@ -160,6 +161,7 @@ v3 CHANGES (Dec 3), from a cold read scored against the rubric
 - Figures: Fig 3 title "may carry"; Fig 4 retitled with the effect size, residual axis label, Iosivas label fixed; Fig 5 outlines cells ≥ 0.7.
 - Second review (separate chat, Dec 3): §5 rebuilt on true pre-registration status (K2 all-routes 0.25 [−0.01, 0.50] failed; WR deep cut chosen after looking; route-mix control 0.19; V1 DB pre-registered replication). Fig 3 now shows all four estimates with status and the notebook's bootstrap CIs (it previously drew analytic Fisher CIs: WR deep −0.02..0.50 vs record 0.01..0.50; DB −0.09..0.55 vs −0.13..0.58). Get-off intervals added. "Adds nothing / don't relate at all" → "no detectable…". Separation defined; team/QB caveat. "Made the stopwatch better" dropped. 0.03 s = SD of 10-yd splits. Fig 5 alt text matches the figure.
 - Body ≈ 1,850 words (tokens with letters or digits).
+- Dec 4: team-season context (Amendment 6): separation mostly the receiver's (team share 0.17 [0.03, 0.35]); get-off about a third team (0.32 [0.19, 0.49]); all scouting/stopwatch r change ≤ 0.07 with team context.
 OPEN
 - [ ] Outside readers (football + non-football), Dec 10–16.
 - [ ] Re-run the companion notebook on Kaggle with the dataset attached (push failed Dec 3: connection reset).

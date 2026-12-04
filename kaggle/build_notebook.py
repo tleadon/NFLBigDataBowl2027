@@ -13,7 +13,7 @@ from pathlib import Path
 import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ["convert_to_parquet", "data", "kinematics", "measures", "scouting", "analysis", "figures"]
+MODULES = ["convert_to_parquet", "data", "kinematics", "measures", "scouting", "analysis", "figures", "team_context"]
 md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
 
 
@@ -30,9 +30,10 @@ Reproduces every number and figure in the Big Data Bowl 2027 writeup *What the S
 1. Setup (installs nothing beyond `duckdb` if missing; converts the CSVs to Parquet)
 2. What 10 Hz Combine tracking can measure (reliability)
 3. Sprint speed vs. gauntlet speed → in-game speed
-4. Rookie separation: how much belongs to the receiver
+4. Early-career separation: how much belongs to the receiver
 5. Pass rush: stopwatch, tracked burst and in-game get-off
 6. Scouts vs. sensors (needs the scouting-tag dataset; otherwise shows the saved results)
+7. Team context: how much of separation and get-off belongs to the team-season
 
 Every hypothesis, metric definition and pass/fail threshold was committed to the project repository before it was tested; the pre-registration log (`HYPOTHESES.md`) records each test, including the ones that failed."""),
 
@@ -125,10 +126,24 @@ display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig3_scout_speed_forest.p
 if HAVE_TAGS:
     figures.fig4_scout_vs_stopwatch(con)
     display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig4_scout_vs_stopwatch.png")))"""),
-        md("**Separation (WR):** neither scouts' agility judgments nor any tagged trait predicts rookie separation."),
+        md("**Separation (WR):** neither scouts' agility judgments nor any tagged trait predicts early-career separation."),
         code("sep_tests"),
         md("**Pass-rush get-off (DL):** scouts praise nearly every rusher's first step, so their grade can't separate players."),
         code("display(getoff_tests)\nprint('distribution of scout get-off scores:', getoff_dist.to_dict())"),
+        md("""## 7 · Team context (Amendment 6, exploratory)
+
+A team-season bundles the coaching staff, quarterback and scheme. Crossed random effects (player + team-season) split each in-game measure's stable level into the player's part and the team-season's part. Teammates and players who changed teams make the split possible. CIs come from a 1,000-draw parametric bootstrap. Section 6's tests are then re-run with each player's team context as an extra control."""),
+        code("""import team_context as tc
+sep_routes, rush_snaps = tc.separation_routes(con), tc.getoff_snaps(con)
+t1, sep_fit = tc.decompose(sep_routes, "resid")
+t2, go_fit = tc.decompose(rush_snaps, "adj_align")
+cols = ["players", "team_seasons", "plays", "team_share", "ci_low", "ci_high", "reliability_player_only"]
+display(pd.DataFrame([t1, t2], index=["separation (T1)", "get-off (T2)"])[cols].astype(float).round(3))
+if HAVE_TAGS:
+    team_tests = tc.scouting_with_team(con, tags, rushers, sep_fit, go_fit, sep_routes, rush_snaps)
+else:
+    team_tests = pd.DataFrame(SAVED["team_tests"])
+team_tests"""),
         md("## Output check\nOnly our figures are written to the notebook's output folder; the converted competition data stays in temporary storage."),
         code("for root, _, files in os.walk(WORK):\n    for f in files:\n        print(os.path.relpath(os.path.join(root, f), WORK))"),
     ]
@@ -152,7 +167,12 @@ def save_scouting_results() -> Path:
     speed, pooled = analysis.scouts_speed(con, tags)
     sep = analysis.scouts_separation(con, tags)
     getoff, dist = analysis.scouts_getoff(con, tags, rushers)
-    res = {"speed_tests": speed.to_dict("records"), "pooled": pooled.to_dict("records"),
+    import team_context as tc
+    sep_routes, rush_snaps = tc.separation_routes(con), tc.getoff_snaps(con)
+    _, sep_fit = tc.decompose(sep_routes, "resid", boot=False)
+    _, go_fit = tc.decompose(rush_snaps, "adj_align", boot=False)
+    team = tc.scouting_with_team(con, tags, rushers, sep_fit, go_fit, sep_routes, rush_snaps)
+    res = {"team_tests": team.to_dict("records"), "speed_tests": speed.to_dict("records"), "pooled": pooled.to_dict("records"),
            "sep_tests": sep.to_dict("records"), "getoff_tests": getoff.to_dict("records"),
            "getoff_dist": {str(k): int(v) for k, v in dist.items()}}
     out = ROOT / "kaggle" / "scouting_results.json"
