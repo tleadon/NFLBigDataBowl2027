@@ -517,3 +517,16 @@ The writeup follows the pre-registered rules for failures. The diagnostics only 
 - **Separation has no production link** in either component.
 
 These diagnostics explain the failure; they don't reverse any verdict.
+
+#### Amendment 7 reviewer checks — Dec 8, 2026 (exploratory; defined before running)
+
+A five-reviewer panel (football, statistics, visualization, editing, fact-checking) raised two threats to how the failed P1 is explained:
+- **Survivor selection.** Only receivers with ≥ 100 routes are included, so a slow receiver who still earns snaps may be good at something else (Berkson's paradox).
+- **Alignment.** Slot receivers may be both slower and more productive per route, and slot vs. outside isn't the same as route mix.
+
+**Checks, fixed now:**
+- **R1:** P1 with Nacua removed (the most influential point), and P1 as a Spearman rank correlation.
+- **R2:** P1 with **slot share** held fixed (share of routes with `lined_up_position` = SLOT_WR), and with slot share and vertical-route share both held fixed.
+- **R3:** P1 at a lower route threshold (≥ 50 routes) to see whether the sign depends on the selection cut.
+
+None of these change the P1 verdict (fail). They decide the writeup's wording: if R2 removes the link, the writeup names alignment and route mix together as the role. If R1 or R3 flips the sign, the writeup reports P1 as null and drops the "faster meant fewer" framing.
