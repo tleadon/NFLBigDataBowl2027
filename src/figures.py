@@ -27,7 +27,7 @@ BLUE, ORANGE = "#2a78d6", "#eb6834"
 INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df", "#fcfcfb"
 plt.rcParams.update({
     "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
-    "font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": INK2,
+    "font.family": "DejaVu Sans", "font.size": 11.5, "axes.edgecolor": GRID, "axes.labelcolor": INK2,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
     "grid.linewidth": 0.8, "xtick.color": INK2, "ytick.color": INK2, "xtick.major.size": 0,
     "ytick.major.size": 0, "axes.axisbelow": True,
@@ -35,8 +35,8 @@ plt.rcParams.update({
 
 
 def _headline(fig, title, subtitle):
-    fig.text(0.012, 0.975, title, fontsize=13, weight="bold", color=INK, va="top")
-    fig.text(0.012, 0.915, subtitle, fontsize=9.5, color=INK2, va="top")
+    fig.text(0.012, 0.975, title, fontsize=14.5, weight="bold", color=INK, va="top")
+    fig.text(0.012, 0.915, subtitle, fontsize=11, color=INK2, va="top")
 
 
 def _save(fig, name):
@@ -54,7 +54,7 @@ def _partial(df, x, y, z):
 
 
 def _label(ax, x, y, text, dx=6, dy=6, ha="left"):
-    ax.annotate(text, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color=INK, ha=ha,
+    ax.annotate(text, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=10, color=INK, ha=ha,
                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8, shrinkA=0, shrinkB=4))
 
 
@@ -63,24 +63,28 @@ def fig2_speed(con):
     names = con.execute("SELECT nfl_id, display_name FROM players").df()
     d = (ms.wr_game_speed(con).merge(ms.forty_top(con), on="nfl_id").merge(ms.gauntlet_top(con), on="nfl_id")
          .merge(names, on="nfl_id"))
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), sharey=True)
-    fig.subplots_adjust(top=0.80, wspace=0.08)
+    import analysis
+    fig, axes = plt.subplots(1, 2, figsize=(9, 5.2), sharey=True)
+    fig.subplots_adjust(top=0.72, wspace=0.08)
     for ax, col, title in [(axes[0], "forty_top", "Tracked 40-yard dash top speed"),
                            (axes[1], "gauntlet_top", "Gauntlet top speed (while catching)")]:
         x, y = d[col] * ms.MPH, d.game_top * ms.MPH
-        r = x.corr(y)
+        r, lo, hi = analysis.boot_ci(d, col, "game_top")
         ax.scatter(x, y, s=42, color=BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=3)
-        b = np.polyfit(x, y, 1)
-        xs = np.linspace(x.min(), x.max(), 50)
-        ax.plot(xs, np.polyval(b, xs), color=BLUE, lw=2, zorder=2)
-        ax.set_title(f"{title}   r = {r:.2f}", loc="left", fontsize=10.5, color=INK)
+        fit = smf.ols("y ~ x", pd.DataFrame({"x": x, "y": y})).fit()
+        xs = pd.DataFrame({"x": np.linspace(x.min(), x.max(), 50)})
+        band = fit.get_prediction(xs).summary_frame(alpha=0.05)
+        ax.fill_between(xs.x, band.mean_ci_lower, band.mean_ci_upper, color=BLUE, alpha=0.15, lw=0, zorder=1)
+        ax.plot(xs.x, band["mean"], color=BLUE, lw=2, zorder=2)
+        ax.set_title(title + "\n" + f"r = {r:.2f} [{lo:.2f}, {hi:.2f}]".replace("-", "−"), loc="left", fontsize=11.5, color=INK)
         ax.set_xlabel("Combine (mph)")
         p = d[d.display_name == "Puka Nacua"]
         if len(p):
             _label(ax, float(p[col].iloc[0] * ms.MPH), float(p.game_top.iloc[0] * ms.MPH), "Puka Nacua", dx=-8, dy=-14, ha="right")
     axes[0].set_ylabel("In-game top speed (mph)")
     _headline(fig, "Sprint speed carries into NFL games. Gauntlet speed doesn't.",
-              f"Wide receivers, 2023–25 draft classes (n = {len(d)}). In-game top speed = mean of each player's fastest third of routes.")
+              f"Wide receivers, 2023–25 draft classes (n = {len(d)}). In-game top speed: mean of each player's fastest third\n"
+              "of routes. Shaded: 95% confidence band for the fitted line.")
     _save(fig, "fig2_speed_translation")
 
 
@@ -99,21 +103,21 @@ def fig3_forest(tests=None, pooled=None):
             ("Defensive backs", "deep throws · pre-registered", t.loc["V1"], True),
             ("WR deep + DB combined", "fixed-effect pooling · exploratory", pl, None)]
 
-    fig, ax = plt.subplots(figsize=(9, 4.1))
-    fig.subplots_adjust(top=0.76, left=0.36, right=0.80)
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    fig.subplots_adjust(top=0.74, left=0.36, right=0.78)
     ax.axvline(0, color=INK2, lw=1, zorder=1)
     for y, (name, sub, e, prereg) in zip([3, 2, 1, 0], rows):
         n, r, lo, hi = int(e["n"]), float(e["r"]), float(e["ci_low"]), float(e["ci_high"])
         pooled_row = prereg is None
         color = INK if pooled_row else BLUE
         ax.plot([lo, hi], [y, y], color=color, lw=2.2, solid_capstyle="round", zorder=2)
-        ax.scatter([r], [y], s=110 if pooled_row else 70, marker="D" if pooled_row else "o",
-                   color=color if (pooled_row or prereg) else SURFACE, edgecolor=color if not prereg else SURFACE,
-                   linewidth=1.8, zorder=3)
-        ax.text(-0.85, y + 0.08, name, fontsize=10, color=INK, ha="left", va="bottom", weight="bold" if pooled_row else "normal",
+        ax.scatter([r], [y], s=120 if pooled_row else 75, marker="D" if pooled_row else "o",
+                   color=color if prereg else SURFACE, edgecolor=color if not prereg else SURFACE,
+                   linewidth=2, zorder=3)
+        ax.text(-0.85, y + 0.08, name, fontsize=11, color=INK, ha="left", va="bottom", weight="bold" if pooled_row else "normal",
                 clip_on=False)
-        ax.text(-0.85, y - 0.08, f"{sub} · n = {n}", fontsize=8.5, color=INK2, ha="left", va="top", clip_on=False)
-        ax.text(0.98, y, f"r = {r:.2f}  [{lo:.2f}, {hi:.2f}]", fontsize=9.5, color=INK, ha="left", va="center",
+        ax.text(-0.85, y - 0.08, f"{sub} · n = {n}", fontsize=10, color=INK2, ha="left", va="top", clip_on=False)
+        ax.text(0.98, y, f"r = {r:.2f}  [{lo:.2f}, {hi:.2f}]".replace("-", "−"), fontsize=10.5, color=INK, ha="left", va="center",
                 transform=ax.get_yaxis_transform(), clip_on=False)
     ax.set_ylim(-0.6, 3.6)
     ax.set_xlim(-0.3, 0.7)
@@ -122,7 +126,8 @@ def fig3_forest(tests=None, pooled=None):
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Partial correlation with in-game top speed, holding tracked 40 speed fixed (95% CI)")
     _headline(fig, "Scouts' speed notes may carry a little information the 40 doesn't",
-              "Filled: pre-registered test (neither passed). Hollow: chosen after looking at receivers. Suggestive, not proven.")
+              "Filled: pre-registered (neither passed). Hollow: exploratory, chosen after looking at receivers.\n"
+              "Size: scouts' 'fast' players beat their 40 by ~0.3 mph more than their 'slow' ones on deep plays.")
     _save(fig, "fig3_scout_speed_forest")
 
 
@@ -213,29 +218,29 @@ def fig5_reliability(con):
     scan["n"] = a.groupby("drill").size()
     scan = scan.sort_values("Top speed", ascending=False)
 
-    fig, ax = plt.subplots(figsize=(9, 0.42 * len(scan) + 1.9))
-    fig.subplots_adjust(top=1 - 1.15 / (0.42 * len(scan) + 1.9), left=0.30)
+    fig, ax = plt.subplots(figsize=(9, 0.42 * len(scan) + 2.5))
+    fig.subplots_adjust(top=1 - 1.75 / (0.42 * len(scan) + 2.5), left=0.30)
     vals = scan[M].to_numpy()
-    ax.imshow(np.clip(vals, 0, 1), cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    ax.imshow(np.clip(vals, 0, 1), cmap="Blues", vmin=0, vmax=1.45, aspect="auto")
     for i in range(vals.shape[0]):
         for j in range(vals.shape[1]):
             v = vals[i, j]
             star = "*" if (scan.index[i] == "WR gauntlet" and M[j] == "Peak braking") else ""
-            ax.text(j, i, f"{v:.2f}{star}", ha="center", va="center", fontsize=9, color="white" if v > 0.6 else INK,
+            ax.text(j, i, f"{v:.2f}{star}".replace("-", "\u2212"), ha="center", va="center", fontsize=10.5, color=INK,
                     weight="bold" if v >= 0.7 else "normal")
             if v >= 0.7:
                 ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, edgecolor=INK, lw=1.6))
-    ax.set_xticks(range(len(M)), [m.replace(" ", "\n", 1) for m in M], fontsize=9, color=INK)
-    ax.set_yticks(range(len(scan)), [f"{d}  (n = {n})" for d, n in zip(scan.index, scan.n)], fontsize=9, color=INK)
+    ax.set_xticks(range(len(M)), [m.replace(" ", "\n", 1) for m in M], fontsize=10.5, color=INK)
+    ax.set_yticks(range(len(scan)), [f"{d}  (n = {n})" for d, n in zip(scan.index, scan.n)], fontsize=10.5, color=INK)
     ax.xaxis.tick_top()
     ax.grid(False)
     for s in ax.spines.values():
         s.set_visible(False)
     _headline(fig, "What 10 Hz Combine tracking can measure: top speed, not much else",
-              "Correlation between a player's 1st and 2nd attempt of the same drill, same Combine year. "
-              "Outlined: ≥ 0.7, good enough to rank players · < 0.5: mostly noise.")
-    fig.text(0.012, 0.005, "* Reflects each receiver's habitual turn angle at the end of the drill; at equal angles it falls to ~0.2.",
-             fontsize=8.5, color=INK2, va="bottom")
+              "Correlation between a player's 1st and 2nd attempt: same drill, same Combine year.\n"
+              "Outlined: ≥ 0.7, good enough to rank players. Drills with 29–42 players are uncertain by about ±0.3.")
+    fig.text(0.012, 0.005, "* Reflects each receiver's habitual turn angle; at equal angles it falls to ~0.2.",
+             fontsize=10, color=INK2, va="bottom")
     _save(fig, "fig5_reliability")
 
 
@@ -245,8 +250,8 @@ def fig_speed_production(con):
     names = con.execute("SELECT nfl_id, display_name FROM players").df()
     d = pr.production_table(con).merge(pr.route_mix(con), on="nfl_id").merge(names, on="nfl_id")
     d["deep"] = d.vert_share > d.vert_share.median()
-    fig, ax = plt.subplots(figsize=(8.6, 4.9))
-    fig.subplots_adjust(top=0.80)
+    fig, ax = plt.subplots(figsize=(9, 5.3))
+    fig.subplots_adjust(top=0.78)
     groups = [(False, "Fewer vertical routes", BLUE, "o"), (True, "More vertical routes", ORANGE, "^")]
     for deep, lab, col, mk in groups:
         g = d[d.deep == deep]
@@ -257,7 +262,7 @@ def fig_speed_production(con):
         mx, my = g.game_top_mph.mean(), g.yprr.mean()
         ax.scatter([mx], [my], s=170, color=col, marker="D", edgecolor=INK, linewidth=1.4, zorder=5)
         ax.annotate(f"{lab.split()[0]} vertical routes, average:\n{mx:.1f} mph, {my:.2f} yd/route", (mx, my),
-                    xytext=(18.15, 2.45) if deep else (16.55, 2.75), ha="center", fontsize=8.5, color=INK, weight="bold",
+                    xytext=(18.15, 2.45) if deep else (16.55, 2.75), ha="center", fontsize=10, color=INK, weight="bold",
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.9, shrinkA=2, shrinkB=7), zorder=6)
     p = d[d.display_name == "Puka Nacua"]
     if len(p):
@@ -265,18 +270,65 @@ def fig_speed_production(con):
     r = d.game_top_mph.corr(d.yprr)
     ax.set_xlabel("In-game top speed on untargeted routes (mph)")
     ax.set_ylabel("Yards per route run")
-    ax.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=INK2)
-    _headline(fig, "Speed buys a rookie the deep routes, not the yards",
-              f"Wide receivers, first 1–3 seasons (n = {len(d)}). Overall r = {r:.2f}.".replace("-", "−") + " Vertical routes = go, post, corner, wheel; "
-              "split at the median share.\n"
-              "Faster rookies run more of them and are thrown to less often. "
-              "Diamonds: group averages.")
+    ax.legend(loc="upper right", frameon=False, fontsize=10.5, labelcolor=INK2)
+    _headline(fig, "Faster rookies ran more deep routes, not more yards per route",
+              f"Wide receivers, first 1–3 seasons (n = {len(d)}). Overall r = {r:.2f}.".replace("-", "−") + " With route mix held fixed: 0.09 (exploratory).\n"
+              "Vertical routes = go, post, corner, wheel; receivers split at the median share. Diamonds: group averages.")
     _save(fig, "fig_speed_production")
     return d
 
 
+def fig_getoff(rush_tests=None, getoff_tests=None):
+    """Pass-rush get-off: what predicts it before the draft, and whether it predicts pressure.
+    `rush_tests` = analysis.pass_rush(), `getoff_tests` = analysis.scouts_getoff()[0]. Each r is signed so that
+    positive means the predictor points the expected way (e.g. a quicker split with a quicker get-off)."""
+    import analysis
+    if rush_tests is None:
+        con = data.connect()
+        rush_tests = analysis.pass_rush(con)
+    if getoff_tests is None:
+        import json
+        saved = json.loads((data.ROOT / "kaggle" / "scouting_results.json").read_text(encoding="utf-8"))
+        getoff_tests = pd.DataFrame(saved["getoff_tests"])
+    t, g = rush_tests.set_index("test"), getoff_tests.set_index("test")
+    flip = lambda e: (-float(e["r"]), -float(e["ci_high"]), -float(e["ci_low"]), int(e["n"]))  # noqa: E731
+    keep = lambda e: (float(e["r"]), float(e["ci_low"]), float(e["ci_high"]), int(e["n"]))  # noqa: E731
+    rows = [("Before the draft → in-game get-off", None, None, None),
+            ("Official 10-yd split (stopwatch)", "pre-registered", keep(t.loc["D0"]), True),
+            ("10-yd split, alignment-adjusted get-off", "pre-registered robustness check", keep(t.loc["D0 robustness"]), True),
+            ("Tracked 40 burst, beyond the split", "pre-registered", keep(t.loc["D1"]), True),
+            ("Scouts' get-off grade", "pre-registered", flip(g.loc["G1"]), True),
+            ("In-game get-off → pressure", None, None, None),
+            ("Quicker get-off, more pressure", "exploratory", flip(t.loc["exploratory"]), False)]
+    fig, ax = plt.subplots(figsize=(9, 5.0))
+    fig.subplots_adjust(top=0.78, left=0.40, right=0.78)
+    ax.axvline(0, color=INK2, lw=1, zorder=1)
+    ys = list(range(len(rows)))[::-1]
+    for y, (name, sub, e, prereg) in zip(ys, rows):
+        if e is None:
+            ax.text(-1.02, y - 0.1, name, fontsize=11.5, color=INK, weight="bold", ha="left", va="center", clip_on=False)
+            continue
+        r, lo, hi, n = e
+        ax.plot([lo, hi], [y, y], color=BLUE, lw=2.2, solid_capstyle="round", zorder=2)
+        ax.scatter([r], [y], s=75, color=BLUE if prereg else SURFACE, edgecolor=SURFACE if prereg else BLUE, linewidth=2, zorder=3)
+        ax.text(-1.0, y + 0.08, name, fontsize=11, color=INK, ha="left", va="bottom", clip_on=False)
+        ax.text(-1.0, y - 0.08, f"{sub} · n = {n}", fontsize=10, color=INK2, ha="left", va="top", clip_on=False)
+        ax.text(0.97, y, f"r = {r:.2f}  [{lo:.2f}, {hi:.2f}]".replace("-", "\u2212"), fontsize=10.5, color=INK,
+                ha="left", va="center", transform=ax.get_yaxis_transform(), clip_on=False)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_xlim(-0.45, 0.7)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Correlation, signed so positive = the expected direction (95% CI)")
+    _headline(fig, "Get-off predicts pressure, but little before the draft predicts get-off",
+              "Pass rushers (DE, DT, NT, OLB), first 1–3 seasons. Filled: pre-registered. Hollow: exploratory.\n"
+              "Only the stopwatch's 10-yard split shows a link, and only with the finer alignment adjustment.")
+    _save(fig, "fig_getoff")
+
+
 if __name__ == "__main__":
-    which = set(sys.argv[1:]) or {"fig2", "fig3", "fig4", "fig5", "figprod"}
+    which = set(sys.argv[1:]) or {"fig2", "fig3", "fig5", "figprod", "figgetoff"}
     con = data.connect()
     if "fig2" in which:
         fig2_speed(con)
@@ -292,3 +344,5 @@ if __name__ == "__main__":
         fig5_reliability(con)
     if "figprod" in which:
         fig_speed_production(con)
+    if "figgetoff" in which:
+        fig_getoff()

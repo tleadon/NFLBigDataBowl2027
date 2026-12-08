@@ -108,7 +108,10 @@ def _style(ax):
 
 
 def animate(query: str, drill: str | None = None, game_id: int | None = None, play_id: int | None = None,
-            out: str | None = None, fps: int = 10, dpi: int = 90) -> Path:
+            out: str | None = None, fps: int = 10, dpi: int = 90, headline: str | None = None,
+            subtitle: str | None = None, notes: tuple[str, str] | None = None, intro_frames: int = 0) -> Path:
+    """`notes` replace the live speed readouts on the finished frames. `intro_frames` > 0 opens the GIF on the
+    finished picture (full traces) for that many frames before playing, so a static thumbnail tells the story."""
     con = data.connect()
     p = find_player(con, query)
     cf, drill_label = combine_rep(con, p.nfl_id, drill)
@@ -121,9 +124,9 @@ def animate(query: str, drill: str | None = None, game_id: int | None = None, pl
     for a in (ax_c, ax_g, sp_c, sp_g):
         _style(a)
 
-    fig.text(0.05, 0.955, p.display_name, fontsize=15, color=INK, weight="bold")
-    fig.text(0.05, 0.915, f"{p.nfl_position} · {p.draft_year} draft · Combine rep (left) vs. NFL play (right), "
-                          "tracking data at 10 Hz", fontsize=10, color=MUTED)
+    fig.text(0.05, 0.955, headline or p.display_name, fontsize=16, color=INK, weight="bold")
+    fig.text(0.05, 0.912, subtitle or (f"{p.nfl_position} · {p.draft_year} draft · Combine rep (left) vs. NFL play (right), "
+                                       "tracking data at 10 Hz"), fontsize=11.5, color=MUTED)
 
     # Combine panel: drill-relative yards, 5-yard grid
     pad = 3
@@ -133,7 +136,7 @@ def animate(query: str, drill: str | None = None, game_id: int | None = None, pl
     for v in np.arange(np.floor(cf.px.min() / 5) * 5, cf.px.max() + 5, 5):
         ax_c.axvline(v, color=GRID, lw=0.8, zorder=0)
     ax_c.set_xticks([]); ax_c.set_yticks([])
-    ax_c.set_title(f"Combine · {drill_label} (fastest rep)", loc="left", fontsize=10.5, color=INK)
+    ax_c.set_title(f"Combine · {drill_label}, fastest rep · grid lines 5 yd apart", loc="left", fontsize=12, color=INK)
 
     # Game panel: real field coordinates around the play, yard lines every 5
     x0, x1 = gf.x.min() - 6, gf.x.max() + 6
@@ -143,16 +146,14 @@ def animate(query: str, drill: str | None = None, game_id: int | None = None, pl
         if x0 <= v <= x1:
             ax_g.axvline(v, color=GRID, lw=1.2 if v % 10 == 0 else 0.6, zorder=0)
             if v % 10 == 0 and 10 < v < 110:
-                ax_g.text(v, y0 + 1, f"{50 - abs(v - 60)}", ha="center", fontsize=8, color=MUTED)
+                ax_g.text(v, y0 + 1, f"{50 - abs(v - 60)}", ha="center", fontsize=10, color=MUTED)
     if x0 <= meta.los <= x1:
         ax_g.axvline(meta.los, color=INK, lw=1.2, ls="--", zorder=1)
-        ax_g.text(meta.los, y1 - 1, " line of scrimmage", fontsize=8, color=INK, va="top")
+        ax_g.text(meta.los, y1 - 1, " line of scrimmage", fontsize=10, color=INK, va="top")
     ax_g.set_xticks([]); ax_g.set_yticks([])
     opp = meta.visitor_team_abbr if meta.team_abbr == meta.home_team_abbr else meta.home_team_abbr
-    desc = str(meta.play_description).split(") ", 1)[-1]
-    desc = desc if len(desc) < 66 else desc[:63] + "…"
-    ax_g.set_title(f"NFL · {meta.season} week {meta.week} · {meta.team_abbr} vs {opp} (fastest play)\n{desc}",
-                   loc="left", fontsize=9.5, color=INK)
+    ax_g.set_title(f"NFL · {meta.season} week {meta.week} · {meta.team_abbr} vs {opp} · his fastest play",
+                   loc="left", fontsize=12, color=INK)
 
     # speed traces (mph), same y-scale for both
     ymax = max(cf.s.max(), gf.s.max()) * MPH * 1.12
@@ -160,9 +161,10 @@ def animate(query: str, drill: str | None = None, game_id: int | None = None, pl
         sp.plot(f.t, f.s * MPH, color=color, lw=1, alpha=0.25)
         sp.set_ylim(0, ymax); sp.set_xlim(f.t.min(), f.t.max())
         sp.grid(axis="y", color=GRID, lw=0.8)
-        sp.set_ylabel("mph", color=MUTED, fontsize=8)
-    sp_c.set_xlabel("seconds from start of rep", color=MUTED, fontsize=8)
-    sp_g.set_xlabel("seconds from snap", color=MUTED, fontsize=8)
+        sp.set_ylabel("mph", color=MUTED, fontsize=10)
+        sp.tick_params(labelsize=10)
+    sp_c.set_xlabel("seconds from start of rep", color=MUTED, fontsize=10)
+    sp_g.set_xlabel("seconds from snap", color=MUTED, fontsize=10)
 
     trail_c, = ax_c.plot([], [], color=BLUE, lw=2.5, solid_capstyle="round")
     dot_c, = ax_c.plot([], [], "o", ms=10, color=BLUE, mec="white", mew=2)
@@ -170,27 +172,54 @@ def animate(query: str, drill: str | None = None, game_id: int | None = None, pl
     dot_g, = ax_g.plot([], [], "o", ms=10, color=ORANGE, mec="white", mew=2)
     line_c, = sp_c.plot([], [], color=BLUE, lw=2)
     line_g, = sp_g.plot([], [], color=ORANGE, lw=2)
-    lab_c = sp_c.text(0.01, 1.04, "", transform=sp_c.transAxes, fontsize=10.5, color=INK, va="bottom", weight="bold")
-    lab_g = sp_g.text(0.01, 1.04, "", transform=sp_g.transAxes, fontsize=10.5, color=INK, va="bottom", weight="bold")
+    lab_c = sp_c.text(0.01, 1.04, "", transform=sp_c.transAxes, fontsize=12, color=INK, va="bottom", weight="bold")
+    lab_g = sp_g.text(0.01, 1.04, "", transform=sp_g.transAxes, fontsize=12, color=INK, va="bottom", weight="bold")
     top_c, top_g = cf.s.max() * MPH, gf.s.max() * MPH
 
     n = max(len(cf), len(gf)) + 10  # hold the last frame for 1 s
 
     def frame(i):
+        done = i >= n - 1 - 10 or i < 0
+        i = n - 1 if i < 0 else i
         ic, ig = min(i, len(cf) - 1), min(i, len(gf) - 1)
         trail_c.set_data(cf.px[: ic + 1], cf.py[: ic + 1]); dot_c.set_data([cf.px[ic]], [cf.py[ic]])
         trail_g.set_data(gf.x[: ig + 1], gf.y[: ig + 1]); dot_g.set_data([gf.x[ig]], [gf.y[ig]])
         line_c.set_data(cf.t[: ic + 1], cf.s[: ic + 1] * MPH)
         line_g.set_data(gf.t[: ig + 1], gf.s[: ig + 1] * MPH)
-        lab_c.set_text(f"{cf.s[ic] * MPH:4.1f} mph   (peak {top_c:.1f})")
-        lab_g.set_text(f"{gf.s[ig] * MPH:4.1f} mph   (peak {top_g:.1f})")
+        if notes and done:
+            lab_c.set_text(notes[0])
+            lab_g.set_text(notes[1])
+        else:
+            lab_c.set_text(f"{cf.s[ic] * MPH:4.1f} mph   (peak {top_c:.1f})")
+            lab_g.set_text(f"{gf.s[ig] * MPH:4.1f} mph   (peak {top_g:.1f})")
         return trail_c, dot_c, trail_g, dot_g, line_c, line_g, lab_c, lab_g
 
     OUT.mkdir(parents=True, exist_ok=True)
     path = Path(out) if out else OUT / f"{p.display_name.lower().replace(' ', '_').replace('.', '')}.gif"
-    FuncAnimation(fig, frame, frames=n, interval=1000 / fps, blit=True).save(path, writer=PillowWriter(fps=fps))
+    seq = [-1] * intro_frames + list(range(n))
+    FuncAnimation(fig, frame, frames=seq, interval=1000 / fps, blit=True).save(path, writer=PillowWriter(fps=fps))
     plt.close(fig)
     return path
+
+
+def fig1_nacua(out: str | None = None) -> Path:
+    """Writeup Figure 1: opens on the finished picture with the two numbers the story rests on."""
+    import measures as ms
+    con = data.connect()
+    p = find_player(con, "Puka Nacua")
+    g = ms.gauntlet_top(con).sort_values("gauntlet_top", ascending=False).reset_index(drop=True)
+    rank, n_g = int(g.index[g.nfl_id == p.nfl_id][0]) + 1, len(g)
+    w = ms.wr_game_speed(con)
+    pct = 100 * float(w.game_top.rank(pct=True)[w.nfl_id == p.nfl_id].iloc[0]) - 50 / len(w)  # mid-rank percentile
+    cf, _ = combine_rep(con, p.nfl_id, "GAUNTLET_DRILL")
+    gf, _ = game_play(con, p.nfl_id, None, None)
+    ordinal = {1: "st", 2: "nd", 3: "rd"}.get(rank, "th")
+    notes = (f"peak {cf.s.max() * MPH:.1f} mph: {rank}{ordinal}-fastest of {n_g} receivers",
+             f"peak {gf.s.max() * MPH:.1f} mph · typical game speed: {int(pct)}th pct")
+    return animate("Puka Nacua", "GAUNTLET_DRILL", out=out or str(data.ROOT / "outputs" / "figures" / "writeup" / "fig1_nacua.gif"),
+                   headline=f"Puka Nacua: {rank}{ordinal}-fastest in the gauntlet, {int(pct)}th percentile in games",
+                   subtitle="WR · 2023 draft · fastest Combine gauntlet rep (left) vs. his fastest NFL play (right) · 10 Hz tracking",
+                   notes=notes, intro_frames=20)
 
 
 if __name__ == "__main__":
