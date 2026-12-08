@@ -239,8 +239,44 @@ def fig5_reliability(con):
     _save(fig, "fig5_reliability")
 
 
+def fig_speed_production(con):
+    """Amendment 7: untargeted-route game speed vs yards per route run, by route mix (WR)."""
+    import production as pr
+    names = con.execute("SELECT nfl_id, display_name FROM players").df()
+    d = pr.production_table(con).merge(pr.route_mix(con), on="nfl_id").merge(names, on="nfl_id")
+    d["deep"] = d.vert_share > d.vert_share.median()
+    fig, ax = plt.subplots(figsize=(8.6, 4.9))
+    fig.subplots_adjust(top=0.80)
+    groups = [(False, "Fewer vertical routes", BLUE, "o"), (True, "More vertical routes", ORANGE, "^")]
+    for deep, lab, col, mk in groups:
+        g = d[d.deep == deep]
+        ax.scatter(g.game_top_mph, g.yprr, s=44 if mk == "o" else 58, color=col, marker=mk, edgecolor=SURFACE, linewidth=1.5, zorder=3,
+                   label=f"{lab} (n = {len(g)})")
+    for deep, lab, col, mk in groups:
+        g = d[d.deep == deep]
+        mx, my = g.game_top_mph.mean(), g.yprr.mean()
+        ax.scatter([mx], [my], s=170, color=col, marker="D", edgecolor=INK, linewidth=1.4, zorder=5)
+        ax.annotate(f"{lab.split()[0]} vertical routes, average:\n{mx:.1f} mph, {my:.2f} yd/route", (mx, my),
+                    xytext=(18.15, 2.45) if deep else (16.55, 2.75), ha="center", fontsize=8.5, color=INK, weight="bold",
+                    arrowprops=dict(arrowstyle="-", color=INK2, lw=0.9, shrinkA=2, shrinkB=7), zorder=6)
+    p = d[d.display_name == "Puka Nacua"]
+    if len(p):
+        _label(ax, float(p.game_top_mph.iloc[0]), float(p.yprr.iloc[0]), "Puka Nacua", dx=10, dy=-4)
+    r = d.game_top_mph.corr(d.yprr)
+    ax.set_xlabel("In-game top speed on untargeted routes (mph)")
+    ax.set_ylabel("Yards per route run")
+    ax.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=INK2)
+    _headline(fig, "Speed buys a rookie the deep routes, not the yards",
+              f"Wide receivers, first 1–3 seasons (n = {len(d)}). Overall r = {r:.2f}.".replace("-", "−") + " Vertical routes = go, post, corner, wheel; "
+              "split at the median share.\n"
+              "Faster rookies run more of them and are thrown to less often. "
+              "Diamonds: group averages.")
+    _save(fig, "fig_speed_production")
+    return d
+
+
 if __name__ == "__main__":
-    which = set(sys.argv[1:]) or {"fig2", "fig3", "fig4", "fig5"}
+    which = set(sys.argv[1:]) or {"fig2", "fig3", "fig4", "fig5", "figprod"}
     con = data.connect()
     if "fig2" in which:
         fig2_speed(con)
@@ -254,3 +290,5 @@ if __name__ == "__main__":
         print(d.groupby(["group", "verdict"]).resid_mph.agg(["count", "mean"]).round(2))
     if "fig5" in which:
         fig5_reliability(con)
+    if "figprod" in which:
+        fig_speed_production(con)

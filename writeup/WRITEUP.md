@@ -20,9 +20,9 @@ The agility tests are disappearing: **over half of the prospects in this data ha
 
 ## 3. How we tested it
 
-We combined the competition's Combine tracking (40-yard dash, gauntlet, position drills) and its regular-season tracking and per-play results with public pre-draft reports by Pro Football Network's draft analysts for 218 receivers, defensive backs and pass rushers. We call them "scouts" for short; they are not team scouts. The data covers the 2023–2025 draft classes through their first one to three NFL seasons.
+We combined the competition's Combine tracking (40-yard dash, gauntlet, position drills) and its regular-season tracking and per-play results with public pre-draft reports by Pro Football Network's draft analysts for 218 receivers, defensive backs and pass rushers. We call them "scouts" for short; they are not team scouts. 2023–2025 draft classes, first one to three NFL seasons.
 
-Every movement statement in a report was coded with a fixed codebook (*top speed*, *burst*, *agility*, *get-off*…) as positive, negative or mixed, without looking at any player data: *"lacks the elite second gear"* is top speed, negative. A second coder re-coded 10 random reports per position group, and agreement on the tested traits had to reach 70% before any test ran:
+Every movement statement was coded with a fixed codebook (*top speed*, *burst*, *agility*, *get-off*…) as positive, negative or mixed, without looking at any player data: *"lacks the elite second gear"* is top speed, negative. A second coder re-coded 10 random reports per position group, and agreement on the tested traits had to reach 70% before any test ran:
 
 - Receivers: 78–88% (Cohen's κ 0.61–0.71).
 - Pass rushers: 100%, though nearly every code was positive.
@@ -41,7 +41,10 @@ Scouts see speed too, or read the 40: their speed language agrees with the senso
 ![Scatter plots: 40 top speed vs in-game top speed (r = 0.57); gauntlet vs in-game (r = 0.09)](../outputs/figures/writeup/fig2_speed_translation.png)
 *Figure 2. Receivers with both drills and enough NFL routes (n = 62).*
 
-**Speed isn't production, though.** We pre-registered a test of whether game speed turns into yards per route run, measuring speed only on routes where the receiver wasn't targeted so a long catch-and-run can't inflate both. It didn't: r = −0.27 (−0.49 to 0.00, n = 62), and the 40 itself gave 0.02. Faster rookies run more go routes and are targeted less per route; holding route mix fixed, the link is 0.09 (−0.15 to 0.33). For rookies, speed decides the role, not the output: Nacua's story, in aggregate.
+**Speed isn't production, though.** We pre-registered whether game speed turns into yards per route run, measuring speed on untargeted routes so a long catch-and-run can't inflate both. It didn't: r = −0.27 (−0.49 to 0.00, n = 62), and the 40 itself gave 0.02. Faster rookies run more go routes and are targeted less per route; holding route mix fixed, the link is 0.09 (−0.15 to 0.33). For rookies, speed decides the role, not the output (Figure 3): Nacua's story, in aggregate.
+
+![Scatter: faster receivers run more vertical routes and gain fewer yards per route](../outputs/figures/writeup/fig_speed_production.png)
+*Figure 3. Split at the median share of vertical routes.*
 
 ## 5. Where scouts may add something: speed the stopwatch misses
 
@@ -52,28 +55,28 @@ Two receivers with the same 40 can play at different speeds. Do scouts notice?
 So we pre-registered a replication on new players: defensive backs covering throws of 15+ yards. Same estimate, 0.26, with a wide interval (−0.13 to 0.58, n = 35). Pooled with the receivers' deep-route estimate: r = 0.26 (0.04 to 0.45), and 0.29 with draft slot also held fixed.
 
 ![Forest plot: four estimates near r = 0.25; the pre-registered intervals include zero, the exploratory ones exclude it](../outputs/figures/writeup/fig3_scout_speed_forest.png)
-*Figure 3. Scouts' speed judgments vs. game top speed beyond the 40, by pre-registration status (95% CIs).*
+*Figure 4. Scouts' speed judgments vs. game top speed beyond the 40, by pre-registration status (95% CIs).*
 
-We call it **suggestive, not proven**: neither pre-registered test passed, and the pooled estimate rests on a receiver cut chosen after looking, so it is exploratory too. It's a consistent hint that needs more players.
+We call it **suggestive, not proven** (Figure 4): neither pre-registered test passed, and the pooled estimate rests on a receiver cut chosen after looking, so it is exploratory too. It's a consistent hint that needs more players.
 
-**How big is it?** Beyond their 40 times, players scouts call fast run about **0.3 mph faster** on deep plays than players they call slow (Figure 4). That's roughly half a yard over three seconds at full speed: enough to break a tie between similar prospects, not enough to re-rank a board.
+**How big is it?** Beyond their 40 times, players scouts call fast run about **0.3 mph faster** on deep plays than players they call slow (Figure 5). That's roughly half a yard over three seconds at full speed: enough to break a tie between similar prospects, not enough to re-rank a board.
 
-Two disagreements, as illustrations rather than evidence:
+Two illustrations, not evidence:
 
 - **Andrei Iosivas** ran a 4.43 (faster than 70% of receivers here); his report: *"lacks the elite second gear."* On deep routes he runs 0.6 mph slower than a 4.43 predicts.
 - **Terrion Arnold**'s tracked 40 ranked in the bottom fifth of defensive backs, but scouts liked his speed. On deep throws he plays 1.0 mph faster than his 40 predicts.
 
 ![Strip plot of game speed minus the 40's prediction, by scout verdict, for WRs and DBs](../outputs/figures/writeup/fig4_scout_vs_stopwatch.png)
-*Figure 4. Deep-play top speed minus what each player's 40 predicts, by scouts' verdict.*
+*Figure 5. Deep-play top speed minus what each player's 40 predicts, by scouts' verdict.*
 
 ## 6. What nobody can see
 
-**Agility is a blind spot for the sensors.** Short-area differences are tiny: among receivers, official 10-yard splits vary by about 0.03 seconds (one standard deviation), a third of one 0.1-second tracking frame. Once we compared like with like (same drill, same year, same turn angle), no tracked change-of-direction measure from route drills, the gauntlet or backpedal drills repeated reliably (Figure 5; cut-level checks in the companion notebook).
+**Agility is a blind spot for the sensors.** Short-area differences are tiny: among receivers, official 10-yard splits vary by about 0.03 seconds (one standard deviation), a third of one 0.1-second tracking frame. Once we compared like with like (same drill, same year, same turn angle), no tracked change-of-direction measure from route drills, the gauntlet or backpedal drills repeated reliably (Figure 6).
 
 Scouts write about agility constantly, but their agility grades didn't predict separation either (below): they're the only source, and an unvalidated one.
 
 ![Heatmap of repeat reliability by drill and measure; only the 40's top speed reaches 0.7](../outputs/figures/writeup/fig5_reliability.png)
-*Figure 5. Correlation between a player's two attempts at a drill in the same Combine year.*
+*Figure 6. Correlation between a player's two attempts at a drill in the same Combine year.*
 
 **Early-career separation is a blind spot for everyone.** Separation is the distance to the nearest defender when the ball is thrown. After accounting for route, depth and coverage, only about 1% of play-to-play separation belongs to the receiver, but over a season it adds up to a stable average (reliability 0.8) that is mostly his own: comparing teammates, the team-season (coaches, quarterback, scheme) accounts for about a sixth (17%, 3 to 35%). No pre-draft measure we tested captures it:
 
@@ -105,7 +108,7 @@ With samples this size, we can rule out strong pre-draft predictors, not weak on
 
 1. **Draft week:** report the tracked 40 peak as a speed and role indicator, and drop drill speeds from the athletic profile.
 2. **Draft week:** when two prospects' 40s are close, let the scout's speed note break the tie. A note contradicting the 40 is a reason to re-watch deep reps, not a red flag.
-3. **In season:** switch to NFL tracking as soon as the snaps arrive. A rusher's get-off average reaches reliability 0.8 after about 80 snaps (two or three games for a starter), best compared within the same front; a receiver's separation reaches 0.7 after about 200 routes, roughly six games.
+3. **In season:** switch to NFL tracking as soon as the snaps arrive. A rusher's get-off average reaches reliability 0.8 after about 80 snaps, two or three games, best compared within the same front; a receiver's separation reaches 0.7 after about 200 routes, roughly six games.
 
 ## 8. Limits
 

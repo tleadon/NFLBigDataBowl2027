@@ -122,6 +122,15 @@ def holm_check(con, d: pd.DataFrame, tests: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def route_mix(con) -> pd.DataFrame:
+    """Per-WR share of vertical routes (GO/POST/CORNER/WHEEL), targets per route and yards per target."""
+    return con.execute("""SELECT nfl_id, AVG((route_ran IN ('GO', 'POST', 'CORNER', 'WHEEL'))::INT) AS vert_share,
+                                 AVG(target::INT) AS targets_per_route,
+                                 SUM(COALESCE(rec_yards, 0)) / NULLIF(SUM(target::INT), 0) AS yards_per_target
+                          FROM player_play pp JOIN players p USING (nfl_id)
+                          WHERE p.nfl_position = 'WR' AND route_ran IS NOT NULL GROUP BY 1""").df()
+
+
 def production_diagnostics(con, d: pd.DataFrame) -> pd.DataFrame:
     """Exploratory diagnostics E1-E3 for the failed P1 (fixed in HYPOTHESES.md before running)."""
     pm = con.execute("""
@@ -136,12 +145,7 @@ def production_diagnostics(con, d: pd.DataFrame) -> pd.DataFrame:
     n = pm.groupby("nfl_id").size()
     e1 = (pm[pm.nfl_id.isin(n[n >= MIN_UNTARGETED].index)].groupby("nfl_id").play_max.agg(ms.top_third)
           .mul(ms.MPH).rename("prethrow_top_mph").reset_index())
-    mix = con.execute("""SELECT nfl_id, AVG((route_ran IN ('GO', 'POST', 'CORNER', 'WHEEL'))::INT) AS vert_share,
-                                AVG(target::INT) AS targets_per_route,
-                                SUM(COALESCE(rec_yards, 0)) / NULLIF(SUM(target::INT), 0) AS yards_per_target
-                         FROM player_play pp JOIN players p USING (nfl_id)
-                         WHERE p.nfl_position = 'WR' AND route_ran IS NOT NULL GROUP BY 1""").df()
-    d = d.merge(e1, on="nfl_id", how="left").merge(mix, on="nfl_id", how="left")
+    d = d.merge(e1, on="nfl_id", how="left").merge(route_mix(con), on="nfl_id", how="left")
     e = d.dropna(subset=["prethrow_top_mph"])
     row = analysis._row
     return pd.DataFrame([

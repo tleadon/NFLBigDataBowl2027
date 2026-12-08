@@ -154,6 +154,8 @@ prod_tests, prod_info = production.production_tests(con, prod)
 print(prod_info)
 display(prod_tests)
 production.production_diagnostics(con, prod)"""),
+        code("""figures.fig_speed_production(con)
+display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig_speed_production.png")))"""),
         md("## Output check\nOnly our figures are written to the notebook's output folder; the converted competition data stays in temporary storage."),
         code("for root, _, files in os.walk(WORK):\n    for f in files:\n        print(os.path.relpath(os.path.join(root, f), WORK))"),
     ]
