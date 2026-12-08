@@ -547,3 +547,19 @@ None of these change the P1 verdict (fail). They decide the writeup's wording: i
 - The sign never flips, so by the pre-set rule the "if anything, faster meant fewer" framing stays. But without Nacua or by ranks the estimate is about −0.2 with an interval touching zero, so the writeup calls it "no positive link, if anything negative", not a firm negative.
 - **Alignment isn't the explanation; route mix is.** Holding slot share fixed leaves the link at −0.25, while adding vertical-route share removes it (0.12).
 - Lowering the route threshold doesn't change the result, so the ≥ 100-route selection doesn't create it.
+
+## Second-panel checks — Dec 8, 2026 (exploratory; defined before running)
+
+A second five-reviewer panel on writeup v5 raised two points that need numbers:
+- **Circularity in "speed predicts deep usage."** In-game top speed is partly produced by running vertical routes, so it can't show that speed causes deep usage.
+- **Position confounding in get-off → pressure.** Edge rushers (DE, OLB) and interior rushers (DT, NT) differ on both get-off and pressure rate.
+
+**Checks, fixed now:**
+- **C1 — Does the Combine predict deep usage?** Tracked 40 top speed vs. vertical-route share (GO/POST/CORNER/WHEEL) for WRs with ≥ 100 routes (the Amendment 7 sample with a tracked 40). Pearson r, 5,000-draw player bootstrap. Expected positive. Also reported: the same with draft slot held fixed.
+- **C2 — Get-off → pressure, position held fixed.** The exploratory get-off (listed-position-adjusted) vs. pressure-rate link from Amendment 2, re-run with an edge/interior indicator held fixed.
+- **C2 in football units.** The OLS slope of shrunk pressure rate on get-off: the pressure-rate change per 0.1 s quicker get-off, as percentage points and relative to the mean rate.
+
+**Writeup use, decided now:**
+- **C1 positive** (CI excluding zero): the writeup says the 40 predicts deep usage before the draft, and Table 1 can say "expect deep usage".
+- **C1 not positive:** the writeup drops "predicts deep usage" and keeps only "speed didn't predict yards".
+- **C2:** the writeup reports the position-held-fixed value next to 0.36, whichever way it goes.
