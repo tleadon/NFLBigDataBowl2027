@@ -438,3 +438,41 @@ All changes are ≤ 0.10, so the writeup adds one sentence.
 **Caveats:**
 - Route, depth and coverage were already adjusted for in the separation residual, so some scheme effect was removed before this split.
 - The team-season can't distinguish the coach from the quarterback.
+
+## Amendment 7 — Do in-game traits and the 40 connect to production? (Dec 8, 2026)
+
+**Status: FINAL. Committed before any production quantity was computed.** No receiving yards, yards per route or EPA have been computed for any player. The only numbers seen are sample counts: 82 cohort WRs ran routes; 62 have ≥ 100 regular-season routes; 68 have ≥ 50 untargeted routes. Separation is recorded on 24,133 of 28,456 untargeted routes, so it can be measured on plays the receiver wasn't thrown to.
+
+**Why.** A judge-style cold read (Dec 8) found the writeup's main weakness: in-game top speed and separation are intermediate traits, and only get-off → pressure connects to an outcome a team pays for. The competition asks for Combine tracking linked to performance. This amendment tests whether the traits we measure lead to receiving production, and whether the Combine's best measurement (tracked 40 top speed) does directly.
+
+### Outcome
+
+**Yards per route run (YPRR)** for WRs: total `rec_yards` ÷ number of routes (`route_ran` not null), regular season, all seasons 2023–25 pooled per player. Players with ≥ 100 routes. YPRR is the standard receiving-efficiency rate and doesn't reward volume alone.
+
+### Avoiding built-in overlap
+
+A catch-and-run raises a receiver's top speed and his yards on the same play, and separation on a target is part of why the ball was thrown there. So both traits are measured **on untargeted routes only** (`target` false), and the outcome uses all routes. The trait and the yards then come from different plays.
+
+### Tests
+
+| Test | Trait (x) | Measure | Sign |
+|---|---|---|---|
+| **P1** | In-game top speed | Top third of per-route max speed on untargeted routes (as `wr_game_speed`, ≥ 50 untargeted routes) | + |
+| **P2** | Separation | Player mean of the context residual (route, pass length, man/zone, as in `separation_player_share`) on untargeted routes, ≥ 50 such routes | + |
+| **P3** | Tracked 40 top speed (Combine) | `forty_top` | + |
+
+- **Statistic:** Pearson r between x and YPRR. 95% CI from the same 5,000-draw players bootstrap (seed 2027).
+- **Pass:** CI lower bound > 0. Each test is judged alone. If a conclusion would change under a Holm correction for three tests, we say so.
+- **Robustness (reported, not the verdict):** the same r with log draft slot held fixed (undrafted = pick 260, plus an undrafted indicator), since better-drafted players may get better quarterbacks and roles.
+- **Context (descriptive):** the split-half reliability of YPRR (odd vs even `game_id`, Spearman–Brown), which caps how large any correlation with it can be.
+- **Football units:** the slope of YPRR on x (yards per route per mph, or per yard of separation).
+- **Secondary, exploratory:** P1 with deep-route top speed (vertical routes, untargeted, ≥ 20) instead of all routes.
+
+### What each outcome changes in the writeup (decided now)
+
+- **P1 passes:** Section 4 gains one sentence giving r and the slope: the 40 measures a speed that shows up in games, and that speed shows up in production. **P1 fails:** we say game speed, though measured well, did not translate into yards per route for these rookies, and the trust guide calls top speed a trait, not a production forecast.
+- **P2 passes:** the separation section says separation matters for production, so the blind spot is costly. **P2 fails:** we say so; separation is then a measurable trait without a shown production payoff in rookie seasons.
+- **P3:** reported in one sentence either way, as the direct Combine-to-production link.
+- Any result goes in the appendix table with its CI.
+
+**Expectations (not tests):** P2 positive and the clearest; P1 small and positive; P3 near zero, because the 40 is a step further from production.
