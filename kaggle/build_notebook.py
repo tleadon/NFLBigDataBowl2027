@@ -132,8 +132,6 @@ if HAVE_TAGS:
         code("sep_tests"),
         md("**Pass-rush get-off (DL):** about two-thirds of scouts' get-off notes are positive and only 3 of 57 are critical, so their grade can't separate players."),
         code("display(getoff_tests)\nprint('distribution of scout get-off scores:', getoff_dist.to_dict())"),
-        code("""figures.fig_getoff(rush_tests, getoff_tests)
-display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig_getoff.png")))"""),
         md("""## 7 · Team context (Amendment 6, exploratory)
 
 A team-season bundles the coaching staff, quarterback and scheme. Crossed random effects (player + team-season) split each in-game measure's stable level into the player's part and the team-season's part. Teammates and players who changed teams make the split possible. CIs come from a 1,000-draw parametric bootstrap. Section 6's tests are then re-run with each player's team context as an extra control."""),
@@ -160,6 +158,11 @@ display(production.production_diagnostics(con, prod))
 production.reviewer_checks(con, prod)"""),
         code("""figures.fig_speed_production(con)
 display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig_speed_production.png")))"""),
+        md("""**Second-panel checks (exploratory, fixed before running):** does the 40 predict deep usage before the draft (C1), and does the get-off → pressure link survive comparing edge rushers with edge rushers and interior with interior (C2)?"""),
+        code("""checks = production.panel_checks(con, prod, rushers)
+display(checks); print(checks.attrs)
+figures.fig_getoff(rush_tests, getoff_tests, checks)
+display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig_getoff.png")))"""),
         md("## Output check\nOnly our figures are written to the notebook's output folder; the converted competition data stays in temporary storage."),
         code("for root, _, files in os.walk(WORK):\n    for f in files:\n        print(os.path.relpath(os.path.join(root, f), WORK))"),
     ]

@@ -104,19 +104,19 @@ def fig3_forest(tests=None, pooled=None):
             ("WR deep + DB combined", "fixed-effect pooling · exploratory", pl, None)]
 
     fig, ax = plt.subplots(figsize=(9, 4.4))
-    fig.subplots_adjust(top=0.74, left=0.36, right=0.78)
+    fig.subplots_adjust(top=0.74, left=0.40, right=0.78)
     ax.axvline(0, color=INK2, lw=1, zorder=1)
     for y, (name, sub, e, prereg) in zip([3, 2, 1, 0], rows):
         n, r, lo, hi = int(e["n"]), float(e["r"]), float(e["ci_low"]), float(e["ci_high"])
         pooled_row = prereg is None
         color = INK if pooled_row else BLUE
         ax.plot([lo, hi], [y, y], color=color, lw=2.2, solid_capstyle="round", zorder=2)
-        ax.scatter([r], [y], s=120 if pooled_row else 75, marker="D" if pooled_row else "o",
-                   color=color if prereg else SURFACE, edgecolor=color if not prereg else SURFACE,
-                   linewidth=2, zorder=3)
-        ax.text(-0.85, y + 0.08, name, fontsize=11, color=INK, ha="left", va="bottom", weight="bold" if pooled_row else "normal",
-                clip_on=False)
-        ax.text(-0.85, y - 0.08, f"{sub} · n = {n}", fontsize=10, color=INK2, ha="left", va="top", clip_on=False)
+        ax.scatter([r], [y], s=85, marker="D" if pooled_row else "o",
+                   color=color if prereg else SURFACE, edgecolor=color, linewidth=2, zorder=3)
+        ax.text(-0.04, y + 0.08, name, fontsize=11, color=INK, ha="right", va="bottom", weight="bold" if pooled_row else "normal",
+                transform=ax.get_yaxis_transform(), clip_on=False)
+        ax.text(-0.04, y - 0.08, f"{sub} · n = {n}", fontsize=10, color=INK2, ha="right", va="top",
+                transform=ax.get_yaxis_transform(), clip_on=False)
         ax.text(0.98, y, f"r = {r:.2f}  [{lo:.2f}, {hi:.2f}]".replace("-", "−"), fontsize=10.5, color=INK, ha="left", va="center",
                 transform=ax.get_yaxis_transform(), clip_on=False)
     ax.set_ylim(-0.6, 3.6)
@@ -126,8 +126,8 @@ def fig3_forest(tests=None, pooled=None):
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Partial correlation with in-game top speed, holding tracked 40 speed fixed (95% CI)")
     _headline(fig, "Scouts' speed notes may carry a little information the 40 doesn't",
-              "Filled: pre-registered (neither passed). Hollow: exploratory, chosen after looking at receivers.\n"
-              "Size: scouts' 'fast' players beat their 40 by ~0.3 mph more than their 'slow' ones on deep plays.")
+              "Filled: pre-registered primary tests (neither passed). Hollow: exploratory, chosen after looking.\n"
+              "Effect size: scouts' 'fast' players beat their 40 by ~0.3 mph more than their 'slow' ones on deep plays.")
     _save(fig, "fig3_scout_speed_forest")
 
 
@@ -271,16 +271,17 @@ def fig_speed_production(con):
     ax.set_xlabel("In-game top speed on untargeted routes (mph)")
     ax.set_ylabel("Yards per route run")
     ax.legend(loc="upper right", frameon=False, fontsize=10.5, labelcolor=INK2)
-    _headline(fig, "Faster rookies ran more deep routes, not more yards per route",
+    _headline(fig, "Faster receivers ran more deep routes, not more yards per route",
               f"Wide receivers, first 1–3 seasons (n = {len(d)}). Overall r = {r:.2f}.".replace("-", "−") + " With route mix held fixed: 0.09 (exploratory).\n"
               "Vertical routes = go, post, corner, wheel; receivers split at the median share. Diamonds: group averages.")
     _save(fig, "fig_speed_production")
     return d
 
 
-def fig_getoff(rush_tests=None, getoff_tests=None):
+def fig_getoff(rush_tests=None, getoff_tests=None, checks=None):
     """Pass-rush get-off: what predicts it before the draft, and whether it predicts pressure.
-    `rush_tests` = analysis.pass_rush(), `getoff_tests` = analysis.scouts_getoff()[0]. Each r is signed so that
+    `rush_tests` = analysis.pass_rush(), `getoff_tests` = analysis.scouts_getoff()[0], `checks` = production.panel_checks()
+    (adds the edge/interior-adjusted pressure row). Each r is signed so that
     positive means the predictor points the expected way (e.g. a quicker split with a quicker get-off)."""
     import analysis
     if rush_tests is None:
@@ -295,28 +296,34 @@ def fig_getoff(rush_tests=None, getoff_tests=None):
     keep = lambda e: (float(e["r"]), float(e["ci_low"]), float(e["ci_high"]), int(e["n"]))  # noqa: E731
     rows = [("Before the draft → in-game get-off", None, None, None),
             ("Official 10-yd split (stopwatch)", "pre-registered", keep(t.loc["D0"]), True),
-            ("10-yd split, alignment-adjusted get-off", "pre-registered robustness check", keep(t.loc["D0 robustness"]), True),
+            ("10-yd split, get-off adjusted for alignment", "pre-registered robustness check", keep(t.loc["D0 robustness"]), True),
             ("Tracked 40 burst, beyond the split", "pre-registered", keep(t.loc["D1"]), True),
             ("Scouts' get-off grade", "pre-registered", flip(g.loc["G1"]), True),
             ("In-game get-off → pressure", None, None, None),
             ("Quicker get-off, more pressure", "exploratory", flip(t.loc["exploratory"]), False)]
-    fig, ax = plt.subplots(figsize=(9, 5.0))
-    fig.subplots_adjust(top=0.78, left=0.40, right=0.78)
+    if checks is not None:
+        c = checks.set_index("test").loc["C2"]
+        rows.append(("Same, edge vs. edge and interior vs. interior", "exploratory", keep(c), False))
+    fig, ax = plt.subplots(figsize=(9, 5.0 + 0.45 * (checks is not None)))
+    fig.subplots_adjust(top=0.78, left=0.42, right=0.76)
     ax.axvline(0, color=INK2, lw=1, zorder=1)
     ys = list(range(len(rows)))[::-1]
     for y, (name, sub, e, prereg) in zip(ys, rows):
         if e is None:
-            ax.text(-1.02, y - 0.1, name, fontsize=11.5, color=INK, weight="bold", ha="left", va="center", clip_on=False)
+            ax.text(-0.04, y - 0.1, name, fontsize=11.5, color=INK, weight="bold", ha="right", va="center",
+                    transform=ax.get_yaxis_transform(), clip_on=False)
             continue
         r, lo, hi, n = e
         ax.plot([lo, hi], [y, y], color=BLUE, lw=2.2, solid_capstyle="round", zorder=2)
-        ax.scatter([r], [y], s=75, color=BLUE if prereg else SURFACE, edgecolor=SURFACE if prereg else BLUE, linewidth=2, zorder=3)
-        ax.text(-1.0, y + 0.08, name, fontsize=11, color=INK, ha="left", va="bottom", clip_on=False)
-        ax.text(-1.0, y - 0.08, f"{sub} · n = {n}", fontsize=10, color=INK2, ha="left", va="top", clip_on=False)
-        ax.text(0.97, y, f"r = {r:.2f}  [{lo:.2f}, {hi:.2f}]".replace("-", "\u2212"), fontsize=10.5, color=INK,
+        ax.scatter([r], [y], s=85, color=BLUE if prereg else SURFACE, edgecolor=BLUE, linewidth=2, zorder=3)
+        ax.text(-0.04, y + 0.08, name, fontsize=11, color=INK, ha="right", va="bottom",
+                transform=ax.get_yaxis_transform(), clip_on=False)
+        ax.text(-0.04, y - 0.08, f"{sub} · n = {n}", fontsize=10, color=INK2, ha="right", va="top",
+                transform=ax.get_yaxis_transform(), clip_on=False)
+        ax.text(1.02, y, f"r = {r:.2f}  [{lo:.2f}, {hi:.2f}]".replace("-", "\u2212"), fontsize=10.5, color=INK,
                 ha="left", va="center", transform=ax.get_yaxis_transform(), clip_on=False)
     ax.set_ylim(-0.6, len(rows) - 0.4)
-    ax.set_xlim(-0.45, 0.7)
+    ax.set_xlim(-0.45, 0.75)
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.grid(axis="y", visible=False)
@@ -345,4 +352,6 @@ if __name__ == "__main__":
     if "figprod" in which:
         fig_speed_production(con)
     if "figgetoff" in which:
-        fig_getoff()
+        import analysis
+        import production
+        fig_getoff(checks=production.panel_checks(con, production.production_table(con), analysis.rusher_table(con)))
