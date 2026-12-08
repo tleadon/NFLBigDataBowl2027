@@ -58,9 +58,9 @@ Limits: ≤ 2,000 words, < 10 figures/tables.
 |---|---|---|
 | Oct 8–21 | Setup, data audit, research | Done |
 | Oct 22–Nov 23 | Reliability (nb 02), speed (03), pass rush (04), scouts vs sensors (05–06), player cards, animation | Done |
-| **Nov 24–30** | Writeup draft v1 (all sections, numbers verified); list missing figures | |
-| Dec 1–9 | Build final figures (forest plot, "who sees what" matrix, case-study cards, polished heatmap); decide on DL scouting tags | |
-| Dec 10–16 | Draft v2; outside readers (football friend, a non-football reader); public Kaggle notebook builds end to end | |
+| **Nov 24–30** | Writeup draft v1 (all sections, numbers verified); list missing figures | Done |
+| Dec 1–9 | Build final figures (forest plot, "who sees what" matrix, case-study cards, polished heatmap); decide on DL scouting tags | Done (draft v3, Amendment 6, tag dataset public) |
+| Dec 10–16 | Draft v2; outside readers (football friend, a non-football reader); public Kaggle notebook builds end to end | Readers skipped (unavailable, decided Dec 8); notebook builds end to end. Polish work moves up |
 | **Dec 17–20** | **Freeze technical work.** Only fixes after this | |
 | Dec 21–30 | Cut to ≤ 2,000 words; accessibility pass on charts; decide on making the GitHub repo public (for commit-hash pre-registration evidence) | |
 | Dec 31–Jan 3 | Submit Kaggle Writeup + attached public notebook (**target Jan 3**; hard deadline Jan 6, 23:59 UTC). **Make the GitHub repo public at submission** (decided Nov 25), after the checklist below | |
