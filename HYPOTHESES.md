@@ -496,3 +496,24 @@ No test passes, so the Holm check is moot. Slopes: −0.25 YPRR per mph (P1); �
 - **E3:** P1 with targets per route held fixed: is speed related to yards per target rather than to being targeted?
 
 The writeup follows the pre-registered rules for failures. The diagnostics only decide how the failure is explained (artifact vs. real role effect).
+
+#### Amendment 7 diagnostics — Dec 8, 2026 (exploratory)
+
+| Check | r [95% CI] |
+|---|---|
+| E1 pre-throw top speed (all routes, snap → `pass_forward`) → YPRR | −0.16 [−0.40, 0.11] |
+| E1 with vertical-route share held fixed | 0.21 [−0.02, 0.45] |
+| E2 P1 with vertical-route share held fixed | 0.09 [−0.15, 0.33] |
+| E3 P1 with targets per route held fixed | 0.00 [−0.24, 0.26] |
+| Untargeted top speed → targets per route | −0.32 [−0.54, −0.05] |
+| Untargeted top speed → yards per target | −0.07 [−0.31, 0.17] |
+| Untargeted top speed ↔ vertical-route share | 0.63 [0.45, 0.78] |
+| Pre-throw top speed ↔ untargeted top speed | 0.98 |
+| Separation → targets per route; → yards per target | −0.06 [−0.30, 0.18]; −0.04 [−0.31, 0.25] |
+
+**Reading:**
+- **The untargeted-only rule is not the cause.** The pre-throw measure, which uses every route, agrees with it at r = 0.98 and gives the same sign.
+- **The negative P1 is a role effect.** Faster rookies run more vertical routes, and vertical-heavy receivers are thrown to less often per route. With route mix held fixed, speed and YPRR are unrelated (0.09). The effect runs through targets per route, not yards per target.
+- **Separation has no production link** in either component.
+
+These diagnostics explain the failure; they don't reverse any verdict.
