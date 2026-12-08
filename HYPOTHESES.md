@@ -476,3 +476,23 @@ A catch-and-run raises a receiver's top speed and his yards on the same play, an
 - Any result goes in the appendix table with its CI.
 
 **Expectations (not tests):** P2 positive and the clearest; P1 small and positive; P3 near zero, because the 40 is a step further from production.
+
+#### Amendment 7 results — Dec 8, 2026 (`src/production.py`)
+
+62 WRs with ≥ 100 routes. YPRR: mean 1.27, SD 0.59. Split-half reliability 0.84, so YPRR is stable enough to correlate with.
+
+| Test | r [95% CI] | With draft slot held fixed | Verdict |
+|---|---|---|---|
+| P1 in-game top speed (untargeted) → YPRR | **−0.27** [−0.49, −0.00] | −0.29 [−0.52, 0.00] | **Fail** (wrong direction) |
+| P2 separation (untargeted) → YPRR | −0.10 [−0.33, 0.17] | −0.02 [−0.28, 0.33] | **Fail** |
+| P3 tracked 40 top speed → YPRR (n = 56) | 0.02 [−0.22, 0.25] | −0.06 [−0.28, 0.16] | **Fail** |
+| P1 deep (exploratory) | −0.20 [−0.44, 0.04] | −0.23 [−0.45, 0.01] | — |
+
+No test passes, so the Holm check is moot. Slopes: −0.25 YPRR per mph (P1); −0.22 per yard of separation (P2).
+
+**Diagnostics, fixed before running (exploratory; they can't change the verdicts).** The negative P1 could be an artifact of the untargeted-only rule. A receiver's longest, fastest routes are the ones most likely to be thrown to, so the rule may remove more of a productive receiver's fast routes. Route mix is another candidate: slot receivers run shorter routes and catch more. We check:
+- **E1:** top speed measured on *all* routes but only up to the moment the pass is thrown (`pass_forward`), which removes run-after-catch speed without selecting on targets → YPRR.
+- **E2:** P1 with the receiver's share of vertical routes held fixed.
+- **E3:** P1 with targets per route held fixed: is speed related to yards per target rather than to being targeted?
+
+The writeup follows the pre-registered rules for failures. The diagnostics only decide how the failure is explained (artifact vs. real role effect).
