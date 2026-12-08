@@ -563,3 +563,16 @@ A second five-reviewer panel on writeup v5 raised two points that need numbers:
 - **C1 positive** (CI excluding zero): the writeup says the 40 predicts deep usage before the draft, and Table 1 can say "expect deep usage".
 - **C1 not positive:** the writeup drops "predicts deep usage" and keeps only "speed didn't predict yards".
 - **C2:** the writeup reports the position-held-fixed value next to 0.36, whichever way it goes.
+
+**Second-panel check results (Dec 8):**
+
+| Check | r [95% CI] |
+|---|---|
+| C1 tracked 40 top speed → vertical-route share (WR, n = 56) | **0.29** [0.07, 0.50] |
+| C1 with draft slot held fixed | 0.34 [0.11, 0.54] |
+| C2 quicker get-off → pressure rate (DL, n = 69), raw | 0.36 [0.15, 0.55] |
+| C2 with edge vs. interior held fixed | **0.50** [0.29, 0.66] |
+
+**C2 in football units:** each 0.1 s quicker get-off (about 1.3 SD) goes with +1.5 percentage points of pressure rate, against a mean of 9.4%, so about a sixth more pressure.
+
+**Writeup use (per the rules above):** C1 is positive, so the writeup can say the 40 predicts deep usage before the draft. Position confounding was hiding part of the get-off → pressure link rather than creating it.

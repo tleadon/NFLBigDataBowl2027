@@ -186,3 +186,23 @@ def reviewer_checks(con, d: pd.DataFrame) -> pd.DataFrame:
         row("R3", "P1 at >= 50 routes (>= 30 untargeted)", low, "game_top_mph", "yprr"),
     ]).drop(columns="verdict")
     return out
+
+
+def panel_checks(con, d: pd.DataFrame, rushers: pd.DataFrame) -> pd.DataFrame:
+    """Second-panel checks C1-C2 (exploratory; fixed in HYPOTHESES.md before running)."""
+    row = analysis._row
+    w = d.merge(route_mix(con), on="nfl_id", how="left").dropna(subset=["forty_top_mph", "vert_share"])
+    g = rushers.dropna(subset=["pressure_rate", "getoff_listed"]).copy()
+    g["interior"] = g.pos.isin(["DT", "NT"]).astype(int)
+    g["quick"] = -g.getoff_listed  # positive = quicker get-off
+    b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.quick, g.interior]), g.pressure_rate, rcond=None)[0]
+    out = pd.DataFrame([
+        row("C1", "tracked 40 top speed → vertical-route share (WR)", w, "forty_top_mph", "vert_share"),
+        row("C1 | draft", "… | log draft slot, undrafted", w, "forty_top_mph", "vert_share", ["log_pick", "udfa"]),
+        row("C2 raw", "quicker get-off → pressure rate (DL)", g, "quick", "pressure_rate"),
+        row("C2", "quicker get-off → pressure rate | edge vs interior", g, "quick", "pressure_rate", ["interior"]),
+    ]).drop(columns="verdict")
+    out.attrs["pressure_pp_per_0.1s"] = round(float(b[1]) * 0.1 * 100, 2)
+    out.attrs["pressure_mean_pct"] = round(float(g.pressure_rate.mean()) * 100, 2)
+    out.attrs["getoff_sd_s"] = round(float(g.getoff_listed.std()), 3)
+    return out
