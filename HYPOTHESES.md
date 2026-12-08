@@ -530,3 +530,20 @@ A five-reviewer panel (football, statistics, visualization, editing, fact-checki
 - **R3:** P1 at a lower route threshold (≥ 50 routes) to see whether the sign depends on the selection cut.
 
 None of these change the P1 verdict (fail). They decide the writeup's wording: if R2 removes the link, the writeup names alignment and route mix together as the role. If R1 or R3 flips the sign, the writeup reports P1 as null and drops the "faster meant fewer" framing.
+
+**Reviewer-check results (Dec 8):**
+
+| Check | r [95% CI] |
+|---|---|
+| R1 P1 without Nacua (n = 61) | −0.20 [−0.44, 0.05] |
+| R1 P1, Spearman | −0.21 [−0.43, 0.04] |
+| R2 P1, slot share held fixed | −0.25 [−0.48, 0.04] |
+| R2 P1, slot + vertical-route share held fixed | 0.12 [−0.12, 0.36] |
+| Untargeted top speed ↔ slot share | −0.17 [−0.38, 0.05] |
+| Slot share ↔ YPRR | 0.20 [−0.01, 0.41] |
+| R3 P1 at ≥ 50 routes (≥ 30 untargeted), n = 68 | −0.20 [−0.43, 0.08] |
+
+**Reading:**
+- The sign never flips, so by the pre-set rule the "if anything, faster meant fewer" framing stays. But without Nacua or by ranks the estimate is about −0.2 with an interval touching zero, so the writeup calls it "no positive link, if anything negative", not a firm negative.
+- **Alignment isn't the explanation; route mix is.** Holding slot share fixed leaves the link at −0.25, while adding vertical-route share removes it (0.12).
+- Lowering the route threshold doesn't change the result, so the ≥ 100-route selection doesn't create it.

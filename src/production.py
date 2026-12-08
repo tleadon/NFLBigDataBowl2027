@@ -15,7 +15,7 @@ MIN_UNTARGETED = 50
 MIN_DEEP = 20
 
 
-def yprr(con) -> pd.DataFrame:
+def yprr(con, min_routes: int = MIN_ROUTES) -> pd.DataFrame:
     """Per-WR yards per route run, plus a split-half (odd/even game_id) version for reliability."""
     r = con.execute("""SELECT pp.nfl_id, pp.game_id, COALESCE(pp.rec_yards, 0) AS rec_yards
                        FROM player_play pp JOIN players p USING (nfl_id)
@@ -26,7 +26,7 @@ def yprr(con) -> pd.DataFrame:
     h = r.groupby(["nfl_id", "half"]).rec_yards.agg(["sum", "size"]).unstack("half")
     g["yprr_odd"] = h[("sum", 1)] / h[("size", 1)]
     g["yprr_even"] = h[("sum", 0)] / h[("size", 0)]
-    return g[g.routes >= MIN_ROUTES].reset_index()
+    return g[g.routes >= min_routes].reset_index()
 
 
 def yprr_reliability(y: pd.DataFrame) -> float:
@@ -36,7 +36,7 @@ def yprr_reliability(y: pd.DataFrame) -> float:
     return 2 * rh / (1 + rh)
 
 
-def untargeted_speed(con) -> pd.DataFrame:
+def untargeted_speed(con, min_untargeted: int = MIN_UNTARGETED) -> pd.DataFrame:
     """Top third of per-route max speed on untargeted routes (all routes, and vertical routes), in mph."""
     pm = con.execute("""
         WITH routes AS (SELECT pp.game_id, pp.play_id, pp.nfl_id, pp.route_ran FROM player_play pp
@@ -50,7 +50,7 @@ def untargeted_speed(con) -> pd.DataFrame:
              AND gt.time >= snap.t_snap AND gt.s <= 12
         GROUP BY r.nfl_id, r.game_id, r.play_id, r.route_ran""").df()
     n = pm.groupby("nfl_id").size()
-    a = pm[pm.nfl_id.isin(n[n >= MIN_UNTARGETED].index)]
+    a = pm[pm.nfl_id.isin(n[n >= min_untargeted].index)]
     out = a.groupby("nfl_id").play_max.agg(ms.top_third).mul(ms.MPH).rename("game_top_mph").to_frame()
     v = pm[pm.route_ran.isin(ms.VERTICAL_ROUTES)]
     nv = v.groupby("nfl_id").size()
@@ -160,3 +160,29 @@ def production_diagnostics(con, d: pd.DataFrame) -> pd.DataFrame:
         row("—", "separation → targets per route", d, "separation", "targets_per_route"),
         row("—", "separation → yards per target", d, "separation", "yards_per_target"),
     ]).drop(columns="verdict")
+
+
+def slot_share(con) -> pd.DataFrame:
+    """Per-WR share of routes run from the slot (lined_up_position = SLOT_WR)."""
+    return con.execute("""SELECT nfl_id, AVG((lined_up_position = 'SLOT_WR')::INT) AS slot_share
+                          FROM player_play pp JOIN players p USING (nfl_id)
+                          WHERE p.nfl_position = 'WR' AND route_ran IS NOT NULL GROUP BY 1""").df()
+
+
+def reviewer_checks(con, d: pd.DataFrame) -> pd.DataFrame:
+    """Amendment 7 reviewer checks R1-R3 (exploratory; fixed in HYPOTHESES.md before running)."""
+    names = con.execute("SELECT nfl_id, display_name FROM players").df()
+    d = d.merge(route_mix(con), on="nfl_id", how="left").merge(slot_share(con), on="nfl_id", how="left").merge(names, on="nfl_id")
+    row = analysis._row
+    ranked = d.assign(x=d.game_top_mph.rank(), y=d.yprr.rank())
+    low = (yprr(con, 50).merge(untargeted_speed(con, 30), on="nfl_id"))
+    out = pd.DataFrame([
+        row("R1", "P1 without Puka Nacua", d[d.display_name != "Puka Nacua"], "game_top_mph", "yprr"),
+        row("R1", "P1 as Spearman rank correlation", ranked, "x", "y"),
+        row("R2", "P1 | slot share", d, "game_top_mph", "yprr", ["slot_share"]),
+        row("R2", "P1 | slot share + vertical-route share", d, "game_top_mph", "yprr", ["slot_share", "vert_share"]),
+        row("—", "untargeted top speed ↔ slot share", d, "game_top_mph", "slot_share"),
+        row("—", "slot share ↔ yards per route", d, "slot_share", "yprr"),
+        row("R3", "P1 at >= 50 routes (>= 30 untargeted)", low, "game_top_mph", "yprr"),
+    ]).drop(columns="verdict")
+    return out
