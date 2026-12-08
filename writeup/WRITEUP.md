@@ -131,7 +131,7 @@ Combine tracking measures one thing well: top speed. It hasn't replaced the scou
 - **Scouting-tag dataset** (codes only, no report text, keyed by `nfl_id`; publishing approved by the host in discussion 761886): <https://www.kaggle.com/datasets/titolee/bdb-2027-scouting-report-trait-codes>.
 - **Repository and pre-registration log:** github.com/tleadon/NFLBigDataBowl2027 (public at submission).
   - `HYPOTHESES.md` records every amendment, agreement gate and result, pass or fail, with dates.
-  - Key pre-registration commits: `ce70354` (Oct 8, scouts vs. sensors), `34c89e6` (Oct 14, DB replication), `2900563` (Nov 25, pass-rush scouting).
+  - Key pre-registration commits: `10d9bde` (Oct 8, scouts vs. sensors), `76645c5` (Oct 14, DB replication), `50fffb4` (Nov 25, pass-rush scouting).
   - Notebooks `01`–`07` hold the full analyses.
 - **Exploratory additions** (run after the confirmatory tests, logged Dec 3): Cohen's κ, the draft-slot robustness check, the 0.3 mph effect size, and the in-season snap counts (Spearman–Brown from per-snap reliability).
 - **Team-season context** (Amendment 6, pre-registered Dec 3, results Dec 4): crossed random effects (player + team-season), using teammates and the few players who changed teams. The pre-registered team-season bootstrap gave unusable intervals and was replaced by a parametric bootstrap; the deviation was logged before the replacement ran.
