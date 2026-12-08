@@ -214,7 +214,7 @@ def fig1_nacua(out: str | None = None) -> Path:
     cf, _ = combine_rep(con, p.nfl_id, "GAUNTLET_DRILL")
     gf, _ = game_play(con, p.nfl_id, None, None)
     ordinal = {1: "st", 2: "nd", 3: "rd"}.get(rank, "th")
-    notes = (f"peak {cf.s.max() * MPH:.1f} mph: {rank}{ordinal}-fastest of {n_g} receivers",
+    notes = (f"peak {cf.s.max() * MPH:.1f} mph · gauntlet speed {rank}{ordinal} of {n_g} receivers",
              f"peak {gf.s.max() * MPH:.1f} mph · typical game speed: {int(pct)}th pct")
     return animate("Puka Nacua", "GAUNTLET_DRILL", out=out or str(data.ROOT / "outputs" / "figures" / "writeup" / "fig1_nacua.gif"),
                    headline=f"Puka Nacua: {rank}{ordinal}-fastest in the gauntlet, {int(pct)}th percentile in games",

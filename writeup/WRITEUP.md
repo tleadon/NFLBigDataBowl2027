@@ -7,7 +7,7 @@
 
 At the 2023 Combine, a receiver from BYU ran one of the fastest gauntlets of his class, according to Next Gen Stats: top speed while catching passes across the field. He was drafted in the fifth round and broke the NFL rookie records for catches (105) and receiving yards (1,486). A sensor success story, it seems.
 
-It isn't. Puka Nacua's in-game top speed ranks in the **12th percentile** of receivers in this data, and his separation at the throw in the **9th**. He skipped the 40 at the Combine, so the gauntlet was his only tracked Combine speed, and it flattered him. He ran few deep routes and won with what no drill records: his pre-draft report praised *"near-elite body control in contested situations."*
+It isn't. Puka Nacua's in-game top speed ranks in the **12th percentile** of receivers in this data, and his separation at the throw in the **9th**. He skipped the Combine 40, so his tracked speed came only from position drills, and they flattered him. He ran few deep routes and won with what no drill records: his pre-draft report praised *"near-elite body control in contested situations."*
 
 ![Nacua's fastest gauntlet rep (3rd-fastest of 107 receivers) beside his fastest NFL play; his typical game speed is 12th percentile](../outputs/figures/writeup/fig1_nacua.gif)
 *Figure 1. Nacua's fastest gauntlet rep (left) and his fastest NFL play (right), with speed traces.*
@@ -33,7 +33,7 @@ Scouts see speed too, or read the 40: their speed language agrees with the senso
 ![Scatter plots: 40 top speed vs in-game top speed (r = 0.57); gauntlet vs in-game (r = 0.09)](../outputs/figures/writeup/fig2_speed_translation.png)
 *Figure 2. Receivers with both drills and enough NFL routes (n = 62).*
 
-**The 40 predicts deep usage, not yards.** Receivers with faster 40s went on to run more vertical routes (r = 0.29, 0.07 to 0.50)†. But we pre-registered whether speed turns into yards per route run, and it didn't: the 40 gave 0.02, and game speed (measured on untargeted routes, so a catch-and-run can't inflate both) gave −0.27 (−0.49 to 0.00, n = 62; about −0.2† without Nacua). Faster receivers ran more vertical routes (Figure 3) and were targeted less per route†; with route mix held fixed the link is 0.09†. Deep routes also clear space for teammates, value yards per route misses.
+**The 40 predicts deep usage†, not yards.** Receivers with faster 40s went on to run more vertical routes (r = 0.29, 0.07 to 0.50)†. But we pre-registered whether speed turns into yards per route run, and it didn't: the 40 gave 0.02, and game speed (measured on untargeted routes, so a catch-and-run can't inflate both) gave −0.27 (−0.49 to −0.00, n = 62; about −0.2† without Nacua). Faster receivers ran more vertical routes† (Figure 3) and were targeted less per route†; with route mix held fixed the link is 0.09†. Deep routes also clear space for teammates, value yards per route misses.
 
 ![Scatter: faster receivers run more vertical routes and gain fewer yards per route](../outputs/figures/writeup/fig_speed_production.png)
 *Figure 3. Receivers split at the median share of vertical routes.*
@@ -42,7 +42,7 @@ Scouts see speed too, or read the 40: their speed language agrees with the senso
 
 Two receivers with the same 40 can play at different speeds. Do scouts notice?
 
-**Possibly, a little.** Holding the tracked 40 fixed, our pre-registered receiver test found scouts' speed judgments predicting in-game top speed at r = 0.25, narrowly inconclusive (−0.01 to 0.50). Part of that is role: receivers scouts call fast run more vertical routes, and controlling for route mix and slot share lowers it to 0.19†. On deep routes, where everyone can reach top speed, it was 0.26 (0.01 to 0.50)†, a cut we chose after seeing the data.
+**Possibly, a little.** Holding the tracked 40 fixed, our pre-registered receiver test found scouts' speed judgments predicting in-game top speed at r = 0.25, narrowly inconclusive (−0.01 to 0.50). Part of that is role: receivers scouts call fast run more vertical routes†, and controlling for route mix and slot share lowers it to 0.19†. On deep routes, where everyone can reach top speed, it was 0.26 (0.01 to 0.50)†, a cut we chose after seeing the data.
 
 So we pre-registered a replication on new players: defensive backs covering throws of 15+ yards. Same estimate, 0.26, with a wide interval (−0.13 to 0.58, n = 35). Pooled with the receivers' deep-route estimate: r = 0.26 (0.04 to 0.45)†, and 0.29† with draft slot also held fixed.
 
@@ -81,7 +81,7 @@ With samples this size, we can rule out strong pre-draft predictors, not weak on
 
 | Trait | Trust the sensors? | Trust the scouts? | What to do |
 |---|---|---|---|
-| **Top speed** | ✅ Yes: near-perfect, carries into games | ⚠️ Mostly echo the 40 | Trust the 40, not the gauntlet; it predicts deep usage, not yards |
+| **Top speed** | ✅ Yes: near-perfect, carries into games | ⚠️ Mostly echo the 40 | Trust the 40, not the gauntlet; it predicts deep usage†, not yards |
 | **Game speed beyond the 40** | ❌ No detectable gain | ⚠️ Maybe: ~0.3 mph† | Test your own scouts' speed notes against game speed |
 | **Agility / change of direction** | ❌ No: none of ours reached 0.7 at 10 Hz | ❓ Only source; didn't predict separation | Don't build tracked agility scores from these drills |
 | **Early-career separation** | ❌ No detectable predictor | ❌ No detectable predictor | Measure it in-season, not from the Combine |
@@ -105,7 +105,7 @@ With samples this size, we can rule out strong pre-draft predictors, not weak on
 
 ## 8. The bottom line
 
-Combine tracking measures one thing well: top speed, which predicts a receiver's deep usage, not his yards. It hasn't replaced the scout: scouts may see a little speed the stopwatch misses, and are the only source on agility, though their grades didn't predict separation. For separation nothing before the draft works, and for get-off only the stopwatch split, modestly; NFL tracking should take over within weeks. Nacua's gauntlet promised speed; his games delivered what no Combine sensor measures. Trust each source only for what it can see.
+Combine tracking measures one thing well: top speed, which predicts a receiver's deep usage†, not his yards. It hasn't replaced the scout: scouts may see a little speed the stopwatch misses, and are the only source on agility, though their grades didn't predict separation. For separation nothing before the draft works, and for get-off only the stopwatch split, modestly; NFL tracking should take over within weeks. Nacua's gauntlet promised speed; his games delivered what no Combine sensor measures. Trust each source only for what it can see.
 
 ---
 
@@ -119,11 +119,11 @@ Combine tracking measures one thing well: top speed, which predicts a receiver's
   - Notebooks `01`–`07` hold the full analyses.
 - **† Exploratory results** (run after the confirmatory tests, logged in `HYPOTHESES.md`): the WR deep-route cut and the pooled estimate, the route-mix and slot-share control (0.19), the draft-slot robustness check (0.29), the 0.3 mph effect size, get-off → pressure, the team-season shares, the in-season snap counts (Spearman–Brown from per-snap reliability), the team-context re-runs (Amendment 6, T3), the single-trait separation tests, the production diagnostics, and the second-panel checks (40 → vertical-route share; get-off → pressure with edge vs. interior held fixed, and its pressure-rate slope).
 - **Coder agreement (Cohen's κ):** receivers 0.61–0.71; defensive backs 0.57 on the fresh sample; pass rushers 1.00 on 8 shared codes, though nearly every code was positive.
-- **Production** (Amendment 7, pre-registered Dec 8, commit `3f174c6`): yards per route run for 62 WRs (≥ 100 routes; split-half reliability 0.84). Untargeted-route top speed r = −0.27 [−0.49, 0.00], separation −0.10 [−0.33, 0.17], tracked 40 0.02 [−0.22, 0.25] (n = 56): all fail. Pre-registered draft-slot robustness: −0.29 [−0.52, 0.00], −0.02, −0.06. Slopes: −0.25 yards per route per mph; −0.22 per yard of separation. Secondary, deep-route speed: −0.20 [−0.44, 0.04]. Diagnostics fixed before running: speed relates to fewer targets per route (−0.32), not fewer yards per target (−0.07); with vertical-route share held fixed, 0.09 [−0.15, 0.33]; with targets per route held fixed, 0.00; a pre-throw speed measure −0.16 [−0.40, 0.11] (0.21 with route mix held fixed). A pre-throw speed measure using every route agrees with the untargeted one at r = 0.98, so selecting untargeted routes isn't the cause. Reviewer checks (defined before running): without Nacua −0.20 [−0.44, 0.05]; Spearman −0.21; slot share held fixed −0.25 (alignment doesn't explain it); slot and route mix held fixed 0.12; at ≥ 50 routes −0.20.
+- **Production** (Amendment 7, pre-registered Dec 8, commit `3f174c6`): yards per route run for 62 WRs (≥ 100 routes; split-half reliability 0.84). Untargeted-route top speed r = −0.27 [−0.49, −0.00], separation −0.10 [−0.33, 0.17], tracked 40 0.02 [−0.22, 0.25] (n = 56): all fail. Pre-registered draft-slot robustness: −0.29 [−0.52, 0.00], −0.02, −0.06. Slopes: −0.25 yards per route per mph; −0.22 per yard of separation. Secondary, deep-route speed: −0.20 [−0.44, 0.04]. Diagnostics fixed before running: speed relates to fewer targets per route (−0.32), not fewer yards per target (−0.07); with vertical-route share held fixed, 0.09 [−0.15, 0.33]; with targets per route held fixed, 0.00; a pre-throw speed measure −0.16 [−0.40, 0.11] (0.21 with route mix held fixed). A pre-throw speed measure using every route agrees with the untargeted one at r = 0.98, so selecting untargeted routes isn't the cause. Reviewer checks (defined before running): without Nacua −0.20 [−0.44, 0.05]; Spearman −0.21; slot share held fixed −0.25 (alignment doesn't explain it); slot and route mix held fixed 0.12; at ≥ 50 routes −0.20.
 - **Team-season context** (Amendment 6, committed before analysis Dec 3, exploratory by its own status line; results Dec 4): crossed random effects (player + team-season), using teammates and the few players who changed teams. The pre-registered team-season bootstrap gave unusable intervals and was replaced by a parametric bootstrap; the deviation was logged before the replacement ran.
 - **Tests not shown in the body:**
   - Pre-registered, failed: tracked burst vs. pressure beyond pick, weight and split (D2, −0.12 [−0.36, 0.16]); DB negative speed notes vs. the rest (V2, −0.33 mph [−0.91, 0.25], 12 vs. 23); scout get-off beyond the split and weight (G2, −0.18 [−0.54, 0.31], n = 31) and vs. pressure (G3, −0.02 [−0.46, 0.41], n = 31).
-  - Pre-registered secondary DB measure (all coverage snaps): scout speed beyond the 40, 0.36 [0.03, 0.64], n = 37, the only scout-speed test whose pre-registered interval excludes zero; V1 (deep throws) was primary.
+  - Pre-registered secondary DB measure (all coverage snaps): scout speed beyond the 40, 0.36 [0.03, 0.64], n = 37, the only full-sample test of scout speed beyond the 40 whose interval excludes zero; V1 (deep throws) was primary.
   - Pass-rush scouting robustness (pre-registered): listed-position adjustment −0.04, single rater −0.05.
   - Pre-registered, failed: gauntlet speed vs. separation (S2: out-of-sample error change +0.0001 yd; coefficient +0.02 [−0.03, 0.07]); scout agility vs. separation, controlling for draft slot (K3b, 0.10 [−0.16, 0.32]).
   - An exploratory inverse link between scouts' "bend" grades and pressure, treated as noise (post hoc, appears only with controls, n = 31).
