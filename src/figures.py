@@ -334,6 +334,141 @@ def fig_getoff(rush_tests=None, getoff_tests=None, checks=None):
     _save(fig, "fig_getoff")
 
 
+def fig_getoff_race(con, names=("Will Anderson", "Austin Booker")):
+    """Field view of get-off: two edge rushers' typical first second after the snap, as a race in two lanes.
+    Median upfield distance from his own starting spot at each 0.1 s, over all his regular-season pass-rush snaps."""
+    import analysis
+    ids = con.execute("SELECT nfl_id, display_name FROM players").df()
+    ids = ids[ids.display_name.isin(names)].set_index("display_name").nfl_id
+    rows = []
+    for name in names:
+        nid = int(ids[name])
+        f = con.execute(f"""
+            WITH snaps AS (SELECT pp.game_id, pp.play_id FROM player_play pp
+                           WHERE pp.nfl_id = {nid} AND pp.player_get_off IS NOT NULL AND pp.pass_result IS NOT NULL),
+                 t0 AS (SELECT game_id, play_id, MIN(time) AS ts FROM game_tracking
+                        WHERE nfl_id = {nid} AND event = 'ball_snap' GROUP BY 1, 2)
+            SELECT gt.game_id, gt.play_id, gt.time, gt.x, pp.play_direction
+            FROM game_tracking gt JOIN snaps USING (game_id, play_id) JOIN t0 USING (game_id, play_id)
+            JOIN player_play pp ON pp.game_id = gt.game_id AND pp.play_id = gt.play_id AND pp.nfl_id = {nid}
+            WHERE gt.nfl_id = {nid} AND gt.time >= t0.ts ORDER BY gt.game_id, gt.play_id, gt.time""").df()
+        for (_, _), g in f.groupby(["game_id", "play_id"]):
+            if len(g) < 11:
+                continue
+            x = g.x.to_numpy()[:11]
+            up = (x[0] - x) if g.play_direction.iloc[0] == "right" else (x - x[0])
+            rows.append({"name": name, **{i: up[i] for i in range(11)}})
+    d = pd.DataFrame(rows)
+    med = d.groupby("name")[list(range(11))].median()
+    nsnaps = d.groupby("name").size()
+    rt = analysis.rusher_table(con).merge(con.execute("SELECT nfl_id, display_name FROM players").df(), on="nfl_id").set_index("display_name")
+
+    fig, ax = plt.subplots(figsize=(9, 3.9))
+    fig.subplots_adjust(top=0.70, bottom=0.17, left=0.03, right=0.97)
+    xmax = float(med.max().max()) + 0.6
+    ax.set_xlim(-1.2, xmax + 0.2)
+    ax.set_ylim(-0.6, 1.9)
+    for v in np.arange(0, xmax + 0.2, 1):
+        ax.axvline(v, color=GRID, lw=1, zorder=0)
+    ax.axvline(0, color=INK, lw=1.4, ls="--", zorder=1)
+    ax.text(-0.05, 1.82, "his starting spot", ha="right", va="top", fontsize=10, color=INK2)
+    lanes = {names[0]: 1.2, names[1]: 0.2}
+    for name, col in zip(names, [BLUE, ORANGE]):
+        yv = lanes[name]
+        pts = med.loc[name].to_numpy()
+        ax.plot(pts, [yv] * 11, color=col, lw=2, zorder=2)
+        ax.scatter(pts, [yv] * 11, s=[30] * 5 + [90] + [30] * 4 + [110], color=col, edgecolor=SURFACE, linewidth=1.5, zorder=3)
+        for i, lab in [(5, "0.5 s"), (10, "1.0 s")]:
+            ax.annotate(f"{lab}: {pts[i]:.1f} yd", (pts[i], yv), xytext=(0, 11), textcoords="offset points",
+                        ha="center", fontsize=10.5, color=INK, weight="bold" if i == 10 else "normal")
+        r = rt.loc[name]
+        ax.text(-1.15, yv, f"{name}\nget-off {r.get_off:.2f} s · pressure {100 * r.pressure_rate:.0f}%",
+                ha="left", va="center", fontsize=10.5, color=INK)
+    ax.set_yticks([])
+    ax.set_xticks(range(0, int(xmax) + 1))
+    ax.set_xticklabels([f"{v} yd" for v in range(0, int(xmax) + 1)])
+    ax.grid(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_visible(False)
+    ax.set_xlabel("Distance upfield from his starting spot, toward the quarterback")
+    a, b = med.loc[names[0], 10], med.loc[names[1], 10]
+    _headline(fig, f"One second after the snap, {names[0].split()[-1]} is {a - b:.1f} yards further upfield than {names[1].split()[-1]}",
+              f"Edge rushers, every regular-season pass-rush snap ({nsnaps[names[0]]} and {nsnaps[names[1]]}). "
+              "Dots: median position every 0.1 s after the snap.\nGet-off is each rusher's median; pressure rate is per pass rush.")
+    _save(fig, "fig_getoff_race")
+    return med
+
+
+def fig_draft_card(con, name="Andrei Iosivas"):
+    """The trust guide applied to one WR prospect, as a draft-week card, with what his first seasons showed.
+    Needs the scouting tags (scouting.load_all_tags)."""
+    import production as pr
+    import scouting
+    pl = con.execute("SELECT nfl_id, display_name, draft_year, draft_overall_pick FROM players").df()
+    p = pl[pl.display_name == name].iloc[0]
+    nid = int(p.nfl_id)
+    wrs = con.execute("SELECT nfl_id FROM players WHERE nfl_position = 'WR'").df().nfl_id
+
+    def pct(series, v):
+        k = int(round(100 * (series < v).mean()))
+        return f"{k}{'th' if 10 <= k % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')}"
+    f = ms.forty_top(con)
+    f = f[f.nfl_id.isin(wrs)].assign(mph=lambda t: t.forty_top * ms.MPH)
+    g = ms.gauntlet_top(con).assign(mph=lambda t: t.gauntlet_top * ms.MPH)
+    fm, gm = float(f.loc[f.nfl_id == nid, "mph"].iloc[0]), float(g.loc[g.nfl_id == nid, "mph"].iloc[0])
+    cr = con.execute(f"SELECT forty FROM combine_results WHERE nfl_id = {nid}").fetchone()[0]
+    tags = scouting.load_all_tags()
+    tg = tags[tags.nfl_id == nid].groupby("trait").polarity.mean()
+    word = lambda v: "negative" if v < 0 else ("positive" if v > 0 else "mixed")  # noqa: E731
+    w = ms.wr_game_speed(con).merge(ms.forty_top(con), on="nfl_id").dropna(subset=["deep_top"])
+    w["res"] = smf.ols("deep_top ~ forty_top", w).fit().resid * ms.MPH
+    deep_res = float(w.loc[w.nfl_id == nid, "res"].iloc[0])
+    y = pr.yprr(con)
+    m = pr.route_mix(con)
+    m = m[m.nfl_id.isin(y.nfl_id)]
+    vs, yp = float(m.loc[m.nfl_id == nid, "vert_share"].iloc[0]), float(y.loc[y.nfl_id == nid, "yprr"].iloc[0])
+
+    rows = [
+        ("Top speed", f"40 peak {fm:.1f} mph ({pct(f.mph, fm)} pct of WRs; ran {cr:.2f})",
+         f"Scouts: speed note {word(tg.get('top_speed', 0))}", "TRUST THE 40", "Conflict: re-watch deep reps"),
+        ("Gauntlet speed", f"{gm:.1f} mph ({pct(g.mph, gm)} pct)", "", "IGNORE", "Doesn't carry into games"),
+        ("Agility / routes", "No reliable 10 Hz measure", f"Scouts: route sharpness {word(tg.get('route_sharpness', 0))}",
+         "FILM ONLY", "Scout view, unvalidated"),
+        ("Usage and yards", "Faster 40s get more vertical routes", "", "EXPECT ROLE", "Don't project yards"),
+        ("In season", "Separation stable after ~200 routes", "", "CHECK", "Switch to NFL tracking"),
+    ]
+    fig = plt.figure(figsize=(9, 6.4))
+    _headline(fig, f"A draft-week card: {name} (WR, {p.draft_year} draft, pick {int(p.draft_overall_pick)})",
+              "The trust guide applied to one prospect with pre-draft information only;\n"
+              "the bottom panel shows what his first seasons showed.")
+    ax = fig.add_axes([0.012, 0.29, 0.976, 0.49])
+    ax.set_xlim(0, 1)
+    ax.set_ylim(-0.5, len(rows) - 0.5)
+    ax.axis("off")
+    cols = [0.0, 0.18, 0.58, 0.77]
+    for j, h in enumerate(["Trait", "What the data says", "Verdict", "Why"]):
+        ax.text(cols[j], len(rows) - 0.25, h, fontsize=10.5, color=INK2, weight="bold", va="bottom")
+    for i, (trait, sensor, scout, verdict, why) in enumerate(rows):
+        yv = len(rows) - 1 - i
+        ax.axhline(yv + 0.45, color=GRID, lw=1)
+        ax.text(cols[0], yv, trait, fontsize=11, color=INK, weight="bold", va="center")
+        ax.text(cols[1], yv + (0.13 if scout else 0), sensor, fontsize=10.5, color=INK, va="center")
+        if scout:
+            ax.text(cols[1], yv - 0.2, scout, fontsize=10.5, color=INK2, va="center")
+        ax.text(cols[2], yv, verdict, fontsize=10.5, color=INK, weight="bold", va="center",
+                bbox=dict(boxstyle="round,pad=0.35", fc="#e8f0fb", ec=BLUE, lw=1))
+        ax.text(cols[3], yv, why, fontsize=10.5, color=INK, va="center")
+    bx = fig.add_axes([0.012, 0.03, 0.976, 0.22])
+    bx.axis("off")
+    bx.add_patch(plt.Rectangle((0, 0), 1, 1, transform=bx.transAxes, fc="#f3f2ee", ec=GRID, lw=1))
+    bx.text(0.015, 0.80, "What happened (first seasons)", fontsize=11, weight="bold", color=INK, transform=bx.transAxes, va="center")
+    bx.text(0.015, 0.47, f"Deep-route speed {abs(deep_res):.1f} mph {'below' if deep_res < 0 else 'above'} what his 40 predicts: "
+                         "the scouts' flag held.", fontsize=10.5, color=INK, transform=bx.transAxes, va="center")
+    bx.text(0.015, 0.17, f"Vertical-route share {pct(m.vert_share, vs)} percentile; {yp:.2f} yards per route run "
+                         f"({pct(y.yprr, yp)} percentile).", fontsize=10.5, color=INK, transform=bx.transAxes, va="center")
+    _save(fig, "fig_draft_card")
+
+
 if __name__ == "__main__":
     which = set(sys.argv[1:]) or {"fig2", "fig3", "fig5", "figprod", "figgetoff"}
     con = data.connect()
@@ -351,6 +486,10 @@ if __name__ == "__main__":
         fig5_reliability(con)
     if "figprod" in which:
         fig_speed_production(con)
+    if "figcard" in which:
+        fig_draft_card(con)
+    if "figrace" in which:
+        print(fig_getoff_race(con).round(2))
     if "figgetoff" in which:
         import analysis
         import production

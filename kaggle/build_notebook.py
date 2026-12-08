@@ -107,6 +107,9 @@ display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig2_speed_translation.pn
         code("""rushers = analysis.rusher_table(con)
 rush_tests = analysis.pass_rush(con, rushers)
 rush_tests"""),
+        md("**Get-off on the field:** two edge rushers' median position every 0.1 s after the snap (a clear quick/slow pair among edge rushers with 300+ snaps)."),
+        code("""print(figures.fig_getoff_race(con).round(2))
+display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig_getoff_race.png")))"""),
 
         md("""## 6 · Scouts vs. sensors (pre-registered K1–K3, V1, G1–G3)
 
@@ -127,7 +130,9 @@ display(speed_tests); display(pooled)"""),
 display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig3_scout_speed_forest.png")))
 if HAVE_TAGS:
     figures.fig4_scout_vs_stopwatch(con)
-    display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig4_scout_vs_stopwatch.png")))"""),
+    display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig4_scout_vs_stopwatch.png")))
+    figures.fig_draft_card(con)  # the trust guide applied to one prospect (writeup Figure 8)
+    display(Image(os.path.join(os.environ["BDB_FIG_DIR"], "fig_draft_card.png")))"""),
         md("**Separation (WR):** neither scouts' agility judgments nor any tagged trait predicts early-career separation."),
         code("sep_tests"),
         md("**Pass-rush get-off (DL):** about two-thirds of scouts' get-off notes are positive and only 3 of 57 are critical, so their grade can't separate players."),
