@@ -120,3 +120,39 @@ def holm_check(con, d: pd.DataFrame, tests: pd.DataFrame) -> pd.DataFrame:
         lo = np.nanpercentile(vals, 100 * alpha / 2)
         out.append({"test": row.test, "holm_level": round(1 - alpha, 4), "ci_low_holm": round(lo, 2), "survives": lo > 0})
     return pd.DataFrame(out)
+
+
+def production_diagnostics(con, d: pd.DataFrame) -> pd.DataFrame:
+    """Exploratory diagnostics E1-E3 for the failed P1 (fixed in HYPOTHESES.md before running)."""
+    pm = con.execute("""
+        WITH routes AS (SELECT pp.game_id, pp.play_id, pp.nfl_id FROM player_play pp JOIN players p USING (nfl_id)
+                        WHERE p.nfl_position = 'WR' AND pp.route_ran IS NOT NULL),
+             ev AS (SELECT game_id, play_id, nfl_id, MIN(CASE WHEN event = 'ball_snap' THEN time END) AS t0,
+                           MIN(CASE WHEN event = 'pass_forward' THEN time END) AS t1 FROM game_tracking GROUP BY 1, 2, 3)
+        SELECT r.nfl_id, MAX(gt.s) AS play_max FROM routes r JOIN ev USING (game_id, play_id, nfl_id)
+        JOIN game_tracking gt ON gt.game_id = r.game_id AND gt.play_id = r.play_id AND gt.nfl_id = r.nfl_id
+             AND gt.time >= ev.t0 AND gt.time <= ev.t1 AND gt.s <= 12
+        WHERE ev.t1 IS NOT NULL GROUP BY r.nfl_id, r.game_id, r.play_id""").df()
+    n = pm.groupby("nfl_id").size()
+    e1 = (pm[pm.nfl_id.isin(n[n >= MIN_UNTARGETED].index)].groupby("nfl_id").play_max.agg(ms.top_third)
+          .mul(ms.MPH).rename("prethrow_top_mph").reset_index())
+    mix = con.execute("""SELECT nfl_id, AVG((route_ran IN ('GO', 'POST', 'CORNER', 'WHEEL'))::INT) AS vert_share,
+                                AVG(target::INT) AS targets_per_route,
+                                SUM(COALESCE(rec_yards, 0)) / NULLIF(SUM(target::INT), 0) AS yards_per_target
+                         FROM player_play pp JOIN players p USING (nfl_id)
+                         WHERE p.nfl_position = 'WR' AND route_ran IS NOT NULL GROUP BY 1""").df()
+    d = d.merge(e1, on="nfl_id", how="left").merge(mix, on="nfl_id", how="left")
+    e = d.dropna(subset=["prethrow_top_mph"])
+    row = analysis._row
+    return pd.DataFrame([
+        row("E1", "pre-throw top speed (all routes) → YPRR", e, "prethrow_top_mph", "yprr"),
+        row("E1 | route mix", "pre-throw top speed → YPRR | vertical-route share", e, "prethrow_top_mph", "yprr", ["vert_share"]),
+        row("E2", "untargeted top speed → YPRR | vertical-route share", d, "game_top_mph", "yprr", ["vert_share"]),
+        row("E3", "untargeted top speed → YPRR | targets per route", d, "game_top_mph", "yprr", ["targets_per_route"]),
+        row("—", "untargeted top speed → targets per route", d, "game_top_mph", "targets_per_route"),
+        row("—", "untargeted top speed → yards per target", d, "game_top_mph", "yards_per_target"),
+        row("—", "untargeted top speed ↔ vertical-route share", d, "game_top_mph", "vert_share"),
+        row("—", "pre-throw ↔ untargeted top speed", e, "prethrow_top_mph", "game_top_mph"),
+        row("—", "separation → targets per route", d, "separation", "targets_per_route"),
+        row("—", "separation → yards per target", d, "separation", "yards_per_target"),
+    ]).drop(columns="verdict")

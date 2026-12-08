@@ -13,7 +13,7 @@ from pathlib import Path
 import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ["convert_to_parquet", "data", "kinematics", "measures", "scouting", "analysis", "figures", "team_context"]
+MODULES = ["convert_to_parquet", "data", "kinematics", "measures", "scouting", "analysis", "figures", "team_context", "production"]
 md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
 
 
@@ -34,6 +34,7 @@ Reproduces every number and figure in the Big Data Bowl 2027 writeup *What the S
 5. Pass rush: stopwatch, tracked burst and in-game get-off
 6. Scouts vs. sensors (needs the scouting-tag dataset; otherwise shows the saved results)
 7. Team context: how much of separation and get-off belongs to the team-season
+8. Production: do game speed, separation and the 40 turn into yards per route? (pre-registered P1–P3)
 
 Every hypothesis, metric definition and pass/fail threshold was committed to the project repository before it was tested; the pre-registration log (`HYPOTHESES.md`) records each test, including the ones that failed."""),
 
@@ -144,6 +145,15 @@ if HAVE_TAGS:
 else:
     team_tests = pd.DataFrame(SAVED["team_tests"])
 team_tests"""),
+        md("""## 8 · Production: yards per route run (Amendment 7, pre-registered P1–P3)
+
+Does a receiver's game speed, separation or tracked 40 turn into yards per route run? Speed and separation are measured only on routes where the receiver wasn't targeted, so a catch-and-run can't inflate both. All three tests failed; the diagnostics that follow were fixed in advance to explain why (exploratory)."""),
+        code("""import production
+prod = production.production_table(con)
+prod_tests, prod_info = production.production_tests(con, prod)
+print(prod_info)
+display(prod_tests)
+production.production_diagnostics(con, prod)"""),
         md("## Output check\nOnly our figures are written to the notebook's output folder; the converted competition data stays in temporary storage."),
         code("for root, _, files in os.walk(WORK):\n    for f in files:\n        print(os.path.relpath(os.path.join(root, f), WORK))"),
     ]
