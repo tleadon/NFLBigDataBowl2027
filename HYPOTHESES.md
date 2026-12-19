@@ -576,3 +576,12 @@ A second five-reviewer panel on writeup v5 raised two points that need numbers:
 **C2 in football units:** each 0.1 s quicker get-off (about 1.3 SD) goes with +1.5 percentage points of pressure rate, against a mean of 9.4%, so about a sixth more pressure.
 
 **Writeup use (per the rules above):** C1 is positive, so the writeup can say the 40 predicts deep usage before the draft. Position confounding was hiding part of the get-off → pressure link rather than creating it.
+
+## Corrections — Dec 18, 2026 (no new analysis)
+
+Found while re-reading the writeup against this log and the notebooks:
+- **Separation and weight.** Drafts up to v7 said nothing before the draft predicts separation. Notebook 03 (October) shows that body weight does: −0.12 yd per SD, CI [−0.17, −0.08]. It was a control in the S2 model and was noted there as exploratory, but it was never carried into this log or the writeup. The writeup now reports it as exploratory.
+- **Amendment 7 diagnostics.** Only E1, E2 and E3 were fixed before running. "E1 with vertical-route share held fixed" and the untargeted-speed and separation breakdowns (targets per route, yards per target, vertical-route share, agreement with the pre-throw measure) were added while running them. The writeup appendix and the companion notebook had described all of them as fixed in advance.
+- **Figure 8 (draft-week card).** The player was chosen after his NFL results were known, because his 40 and his scouting report disagreed. It is an illustration, not a test.
+- **Draft slot and pressure.** Notebook 04 (October) noted, as exploratory, that earlier picks pressure more (−0.011 per log unit of pick, CI [−0.022, −0.001]). Like the weight result, it never reached this log or the writeup; it is now reported as exploratory.
+- **The reliability rule.** The writeup said a tracked measure "must repeat" before being linked to games, and that every threshold was pre-registered. Neither was quite true: the 0.7 guide for drill measures was set in notebook 02 rather than committed here, and measures below it (gauntlet speed 0.54, tracked burst, DB deep speed 0.63) were still tested. The wording now describes what was done.

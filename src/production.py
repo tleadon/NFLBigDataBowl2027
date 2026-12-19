@@ -132,7 +132,8 @@ def route_mix(con) -> pd.DataFrame:
 
 
 def production_diagnostics(con, d: pd.DataFrame) -> pd.DataFrame:
-    """Exploratory diagnostics E1-E3 for the failed P1 (fixed in HYPOTHESES.md before running)."""
+    """Exploratory diagnostics for the failed P1. E1, E2 and E3 were fixed in HYPOTHESES.md before running;
+    "E1 | route mix" and the rows marked with a dash were added while running them."""
     pm = con.execute("""
         WITH routes AS (SELECT pp.game_id, pp.play_id, pp.nfl_id FROM player_play pp JOIN players p USING (nfl_id)
                         WHERE p.nfl_position = 'WR' AND pp.route_ran IS NOT NULL),

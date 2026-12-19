@@ -24,7 +24,7 @@ def build() -> Path:
     cells = [
         md("""# What the Sensors Can't See — companion notebook
 
-Reproduces every number and figure in the Big Data Bowl 2027 writeup *What the Sensors Can't See: Scouts, Combine tracking, and which number to trust for which trait*, from the competition files.
+Reproduces the main results and Figures 2–8 in the Big Data Bowl 2027 writeup *What the Sensors Can't See: Scouts, Combine tracking, and which number to trust for which trait*, from the competition files. Figure 1 and a few supporting results (the weight, draft-slot and single-writer checks, for example) come from the project repository.
 
 **Sections**
 1. Setup (installs nothing beyond `duckdb` if missing; converts the CSVs to Parquet)
@@ -153,7 +153,7 @@ else:
 team_tests"""),
         md("""## 8 · Production: yards per route run (Amendment 7, pre-registered P1–P3)
 
-Does a receiver's game speed, separation or tracked 40 turn into yards per route run? Speed and separation are measured only on routes where the receiver wasn't targeted, so a catch-and-run can't inflate both. All three tests failed; the diagnostics that follow were fixed in advance to explain why (exploratory)."""),
+Does a receiver's game speed, separation or tracked 40 turn into yards per route run? Speed and separation are measured only on routes where the receiver wasn't targeted, so a catch-and-run can't inflate both. All three tests failed. The diagnostics that follow are exploratory: E1, E2 and E3 were fixed before running, and the rows marked with a dash (and \"E1 | route mix\") were added while running them."""),
         code("""import production
 prod = production.production_table(con)
 prod_tests, prod_info = production.production_tests(con, prod)

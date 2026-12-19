@@ -439,7 +439,7 @@ def fig_draft_card(con, name="Andrei Iosivas"):
     ]
     fig = plt.figure(figsize=(9, 6.4))
     _headline(fig, f"A draft-week card: {name} (WR, {p.draft_year} draft, pick {int(p.draft_overall_pick)})",
-              "The trust guide applied to one prospect with pre-draft information only;\n"
+              "The trust guide applied to one prospect's pre-draft profile, chosen after the fact as an illustration;\n"
               "the bottom panel shows what his first seasons showed.")
     ax = fig.add_axes([0.012, 0.29, 0.976, 0.49])
     ax.set_xlim(0, 1)
