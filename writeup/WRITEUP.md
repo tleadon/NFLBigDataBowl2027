@@ -94,6 +94,7 @@ _Figure 8. The trust guide as a draft-week card. An illustration chosen after th
 - **One public outlet, not team scouts**, who may also read pro-day times. Receiver results held using one writer's reports alone.
 - **Survivors only:** every game test uses players who earned NFL snaps, so the nulls may not hold across a whole draft class.
 - **Early careers only** (at most three seasons); a defensive back's deep speed also depends on whom he covers.
+- **Cleaned Combine data:** unusable tracking attempts were removed before release, so repeatability may look slightly better than it is.
 - **Correlational throughout.** Draft slot partly reflects scouts' views; we control for it where it matters. With team-season context controlled, all six estimates we re-ran kept their sign and moved by 0.07 or less†.
 
 ## 8. The bottom line
