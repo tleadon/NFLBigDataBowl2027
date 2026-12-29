@@ -2,6 +2,54 @@
 
 What other competitors are doing and what the hosts have clarified. Checked Oct 8, 2026 (two days after launch). Recheck every week or two: novelty is scored, so we need to know what's already public.
 
+## Update 2026-12-29
+
+Scheduled run (the Dec 28 slot ran on Dec 29). Checked against the locked direction: scouts' pre-draft notes vs. sensor and game speed (`OUTLINE.md`, writeup v8), plus its supporting findings (40 → game speed and deep usage, weight → separation, get-off → pressure).
+
+### New host clarifications
+
+| Topic | Answer | Source |
+|---|---|---|
+| Null results (restated) | "There is no requirement to find a statistically significant relationship." Stats and visualizations from the data may go in the writeup/notebook without any disclosure | Tom Bliss, [772111](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/772111) |
+| **Notebook requirement** | "The Kaggle notebook is **not required**, but can include code for your submission." Format reference: last year's winners page. This contradicts our assumed pass/fail gate; attaching the notebook still costs nothing | Tom Bliss, [771615](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/771615) |
+| **Attached content goes public** | A private derived dataset may be attached to the notebook, but **all Kaggle content attached to the writeup/notebook becomes public at the deadline** so judges can review it | Addison Howard, [764828](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/764828) |
+| Derived player-level records (was open on Nov 24) | Derived outcomes linked to `nfl_id`, saved predictions and model parameters from the **2027** release are "of course fine". Raw data from earlier BDBs that is no longer public may not be used | Tom Bliss, [760842](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/760842) |
+| Derived data timing | Aggregated or transformed data built from competition or other free/public data doesn't need to be made public before the Jan 6 deadline | Tom Bliss, [773092](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/773092) |
+| Historical data | No restriction on the timeline of outside data, as long as it is public/free and the submission focuses on the 2027 tracking data (points to 759641) | Tom Bliss, [773370](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/773370) |
+| Missing Combine attempts | Attempts with poor or unusable tracking were left out of the release, which explains why most position drills have one attempt | Tom Bliss, [762970](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/762970) |
+| Writeup template | The default Kaggle template (Inspiration, What it does, …) is **not required** | Addison Howard, [767625](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/767625) |
+
+Unanswered: use of broadcast footage clips in a YouTube video ([764179](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/764179)); AI assistants + anonymized movement visualizations ([774165](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/774165), the list shows a Tom Bliss reply that hadn't rendered yet; AI tools were already allowed in 747086). University Track eligibility threads (768007, 764796, 773752) don't affect us.
+
+### New data issues from competitors
+
+- **Combine `dis` is in metres, game `dis` in yards** (no host answer). Summing Combine `dis` over a 40 gives 0.914 × the x/y displacement (1/1.0936). Also: `dir` at near-zero speed is noise, so angular features need a speed floor. ([764565](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/764565)) This conflicts with the earlier "`dis` ≈ squared step" note below. We don't use `dis` either way.
+- 2025 `attempt` numbering counts across the whole workout instead of restarting per drill (raised in [762970](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/762970), not answered).
+
+### New notebooks
+
+At least 1,100 public notebooks (the CLI listing ran past 1,100 by run date); **766 run since Dec 3**. New in the top ~20 by votes: *Moneyball at the Combine* (12), *The Transfer Ladder* (11), *Read the Combine Through Body Size* (8). About 30 recently run titles use "scout / tape / film / draft". All read or keyword-checked ones use only competition data.
+
+| Direction | New examples | Overlap with us |
+|---|---|---|
+| **Draft as a market** | "[Moneyball at the Combine](https://www.kaggle.com/code/iagoreuuus/moneyball-at-the-combine-bdb-2027)" (12 votes, in R): the draft "pays for track speed and misses the first step"; WR route index and DL First-Step Index, surplus = Combine-implied value minus draft price | Close to our "draft slot already prices it" control and get-off finding; no scouting text |
+| **Get-off → pressure** | "[The Transfer Ladder](https://www.kaggle.com/code/zhenruiweng/nfl-big-data-bowl-2027-the-transfer-ladder)" (11; 10-yd split ↔ get-off, get-off over expected, 45 FDR-controlled links), "[The collision layer](https://www.kaggle.com/code/zhiruizhao/the-collision-layer-a-pre-registered-2025-test)" (pre-registered 2025 holdout: tracked 10-yd time → pressure, −2.0 pp per SD), "[How Many Snaps Is the Combine Worth?](https://www.kaggle.com/code/hackernesia/how-many-snaps-is-the-combine-worth)", "Trench Arbitrage 10Hz" | Our C2 (get-off → pressure, 0.50 with position fixed) is now a common finding: supporting only, cite them |
+| **WR speed / size** | "[Read the Combine Through Body Size](https://www.kaggle.com/code/kevinpolymath/read-the-combine-through-body-size)" (8): +0.67 mph game deep-route speed per Combine mph; heavier WRs play slower than their 40 predicts; speed doesn't predict yards per route; RAS adds nothing beyond tracked speed. "[One Hundred Routes: Tape vs the Combine](https://www.kaggle.com/code/seungyuns/one-hundred-routes-tape-vs-the-combine)" (game speed over expected; routes needed before game data beats the Combine), "Go routes: from Combine speed to NFL depth", "Two Clocks", "18 mph by when" | **Closest to our supporting findings** (40 → game speed, weight effect, speed ≠ yards). "Tape" again means game tracking |
+| **Drill traces vs. stopwatch** | "[Two 4.39s and a Draft-Room Trap](https://www.kaggle.com/code/rivenjabbour/two-4-39s-and-a-draft-room-trap)": McConkey vs. Bond (same 40); adding two drill traces cuts rookie vertical-speed error 8.2% but would have cost scouts correct rank calls | Near our gauntlet result ("adds nothing beyond the 40") from a different angle; consistent on ranking, not on forecasting. Worth a sentence if space allows |
+| **Calibration / audits** | "[Calibrate Before You Scout](https://www.kaggle.com/code/neemashoja/calibrate-before-you-scout)" (cross-year sensor drift creates false links; 3,454 out-of-sample tests; after calibration, stopwatch and scale carry the signal), "Which Combine Drills Should Scouts Trust", "When Should a Scout Revisit the Wave Drill", "How a Shortened Drill Changes Who Scouts Review" | Supports our per-year centering; "scout" = audience |
+| **OL / other** | "Winning the Phone Booth: OL Pass-Pro Physics", "BEI: Combine Braking & WR Separation", "Rookie speed film room audit", many "final submission" / "companion" notebooks | — |
+
+**Our dataset:** `titolee/bdb-2027-scouting-report-trait-codes` has 23 downloads and **no public notebooks using it**. A dataset search for "scouting report", "draft profile", "nfl draft scouting", "prospect report" and "pro football network" finds no other scouting-report dataset. The Writeups tab isn't public to non-participants, so private use can't be checked.
+
+**Overlap alert: none for the core idea.** No new public notebook uses scouting-report text or tests scouts' judgments against sensors. The closest new work hits our *supporting* findings: [Read the Combine Through Body Size](https://www.kaggle.com/code/kevinpolymath/read-the-combine-through-body-size) (40 → deep speed, weight penalty, speed ≠ yards; close to our WR side) and the get-off → pressure cluster ([Transfer Ladder](https://www.kaggle.com/code/zhenruiweng/nfl-big-data-bowl-2027-the-transfer-ladder), [collision layer](https://www.kaggle.com/code/zhiruizhao/the-collision-layer-a-pre-registered-2025-test), [Moneyball](https://www.kaggle.com/code/iagoreuuus/moneyball-at-the-combine-bdb-2027)). The one residual risk: someone downloaded our public tag dataset and builds on it in a private writeup.
+
+### Implications for us
+
+1. Keep the scouting-report lens as the headline; present get-off → pressure and 40 → game speed as confirmations that cite these notebooks, not as findings of our own.
+2. **Before attaching anything to the Writeup**, remember it all becomes public at the deadline (764828). Attach only the fresh public notebook and the tag dataset; never the old `what-the-sensors-can-t-see` notebook.
+3. The notebook isn't strictly required (771615), but keep it: it supports the Data Science score and the reproducibility claims.
+4. Derived player-level files from the 2027 data are explicitly allowed (760842), which settles the question left open on Nov 24.
+
 ## Update 2026-12-03
 
 - **Host approved publishing our scouting-tag dataset.** Tom Bliss (Competition Host) answered our three questions in [761886](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/discussion/761886) (about Nov 27): "Everything you said is fine to do." That covers a public codes-only dataset keyed by `nfl_id`.
