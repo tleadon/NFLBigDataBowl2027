@@ -69,13 +69,13 @@ _Figure 7. Pre-draft predictors of in-game get-off, and get-off vs. pressure (95
 
 ## 6. A trust guide
 
-| Trait                             | Trust the sensors?                           | Trust the scouts?                         | What to do                                                                      |
-| --------------------------------- | -------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
-| **Top speed**                     | ✅ Yes: near-perfect, carries into games for receivers     | ⚠️ Partly: tracks the 40                     | Trust the 40, not the gauntlet; it predicts deep usage†, not yards              |
-| **Game speed beyond the 40**      | ❌ No detectable gain                        | ⚠️ Maybe: ~0.3 mph†                       | Test your own scouts' speed notes against game speed                            |
-| **Agility / change of direction** | ❌ No: none of ours reached 0.7 at equal turn angle     | ❓ Unproven: didn't predict separation | Don't build tracked agility scores from these drills                            |
-| **Early-career separation**       | ❌ No detectable link                        | ❌ No detectable link                     | Measure it in-season; before the draft, only weight gave a hint†                |
-| **Pass-rush get-off**             | ❌ No: tracked burst adds nothing detectable | ❌ No detectable link: grades mostly positive     | Use the stopwatch split, modestly; then measure in-season within the same front |
+| Trait                             | Trust the sensors?                                     | Trust the scouts?                             | What to do                                                                      |
+| --------------------------------- | ------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Top speed**                     | ✅ Yes: near-perfect, carries into games for receivers | ⚠️ Partly: tracks the 40                      | Trust the 40, not the gauntlet; it predicts deep usage†, not yards              |
+| **Game speed beyond the 40**      | ❌ No detectable gain                                  | ⚠️ Maybe: ~0.3 mph†                           | Test your own scouts' speed notes against game speed                            |
+| **Agility / change of direction** | ❌ No: none of ours reached 0.7 at equal turn angle    | ❓ Unproven: didn't predict separation        | Don't build tracked agility scores from these drills                            |
+| **Early-career separation**       | ❌ No detectable link                                  | ❌ No detectable link                         | Measure it in-season; before the draft, only weight gave a hint†                |
+| **Pass-rush get-off**             | ❌ No: tracked burst adds nothing detectable           | ❌ No detectable link: grades mostly positive | Use the stopwatch split, modestly; then measure in-season within the same front |
 
 _Table 1. The trust guide._
 
@@ -107,7 +107,7 @@ Combine tracking measures one thing well: top speed, which predicts a receiver's
 
 - **Companion notebook** (reproduces the main results and Figures 2–8 from the competition files; Figure 1 comes from `src/animate.py`, and a few supporting results live in the repository's notebooks and log): <https://www.kaggle.com/code/titolee/what-the-sensors-can-t-see-companion-notebook>.
 - **Scouting-tag dataset** (codes only, no report text, keyed by `nfl_id`; publishing approved by the host in discussion 761886): <https://www.kaggle.com/datasets/titolee/bdb-2027-scouting-report-trait-codes>.
-- **Repository and pre-registration log:** github.com/tleadon/NFLBigDataBowl2027 (public at submission).
+- **Repository and pre-registration log:** <https://github.com/tleadon/NFLBigDataBowl2027>.
   - `HYPOTHESES.md` records every amendment, agreement gate and result, pass or fail, with dates.
   - Key pre-registration commits: `10d9bde` (Oct 8, scouts vs. sensors), `76645c5` (Oct 14, DB replication), `50fffb4` (Nov 25, pass-rush scouting), `3f174c6` (Dec 8, production).
   - Notebooks `01`–`07` hold the full analyses.
