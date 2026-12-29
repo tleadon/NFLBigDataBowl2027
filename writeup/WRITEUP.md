@@ -105,7 +105,7 @@ Combine tracking measures one thing well: top speed, which predicts a receiver's
 
 ## Appendix (not counted toward limits)
 
-- **Companion notebook** (reproduces the main results and Figures 2–8 from the competition files; Figure 1 comes from `src/animate.py`, and a few supporting results live in the repository's notebooks and log): [TODO at submission: link to the fresh public notebook].
+- **Companion notebook** (reproduces the main results and Figures 2–8 from the competition files; Figure 1 comes from `src/animate.py`, and a few supporting results live in the repository's notebooks and log): <https://www.kaggle.com/code/titolee/what-the-sensors-can-t-see-companion-notebook>.
 - **Scouting-tag dataset** (codes only, no report text, keyed by `nfl_id`; publishing approved by the host in discussion 761886): <https://www.kaggle.com/datasets/titolee/bdb-2027-scouting-report-trait-codes>.
 - **Repository and pre-registration log:** github.com/tleadon/NFLBigDataBowl2027 (public at submission).
   - `HYPOTHESES.md` records every amendment, agreement gate and result, pass or fail, with dates.
